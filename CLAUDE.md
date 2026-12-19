@@ -49,7 +49,7 @@ An offline-first Android app (Flutter) that turns day-to-day transactions into a
 | Task | Command |
 |---|---|
 | Install deps | `flutter pub get` |
-| Codegen (from M2) | `dart run build_runner build -d` |
+| Codegen (from M2) | `dart run build_runner build` |
 | Format | `dart format .` (a hook formats each edited `.dart` file) |
 | Analyze, must be 0 issues | `flutter analyze` |
 | Test | `flutter test` |
