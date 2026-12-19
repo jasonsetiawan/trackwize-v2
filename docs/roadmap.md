@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase:** M0 (bootstrap)
+**Current phase:** M2 (data layer). M1 (release pipeline) is moved to just before the v2.0.0 release, at Jason's request.
 
 Each milestone, or sub-phase, gets its own `milestone/<slug>` branch off `develop` and its own PR into `develop`. Plan and checklist for each phase: `docs/milestones/<slug>.md`.
 
@@ -12,7 +12,7 @@ A phase's PR sets its own row to ✅ in its last commit, so the status is right 
 |---|---|---|---|
 | M0 | `m0-bootstrap` | Flutter scaffold, lints, CLAUDE.md and docs, Claude Code skills and hook, Dart MCP, CI, Dependabot | ✅ |
 | M1 | `m1-release-pipeline` | Release signing (`key.properties`, gitignored), `release.yml` (tag → signed APK on GitHub Releases), `release` skill (develop → main), final package ID (D13) | ⏳ |
-| M2 | `m2-data-layer` | Drift schema (categories, transactions incl. `source`/`rawPayload`), seeded categories, repositories, monthly aggregation queries, unit tests. Adds Riverpod and build_runner to CI. | ⏳ |
+| M2 | `m2-data-layer` | Drift schema (accounts, categories, transactions incl. `source`/`rawPayload`, transfers), account balances, seeded categories, repositories, monthly aggregation queries, unit tests. Adds Riverpod and build_runner to CI. | 🚧 |
 | M3 | `m3-transactions-ui` | Mockup first. Transaction list grouped by day, add/edit/delete form, category picker, `go_router` | ⏳ |
 | M4 | `m4-monthly-report` | Mockup first. Month picker, totals, spending-by-category chart, daily trend, month-over-month comparison (`fl_chart`) | ⏳ |
 | M5 | `m5-categories-settings` | Category management, optional monthly budgets with progress | ⏳ |
