@@ -41,7 +41,7 @@
 ## Tasks
 
 - [ ] Add `drift`, `drift_flutter`, `flutter_riverpod`, `intl`, `path_provider` and dev deps `drift_dev`, `build_runner`
-- [ ] Gitignore `*.g.dart`; CI runs `dart run build_runner build -d` before analyze/test
+- [ ] Gitignore `*.g.dart`; CI runs `dart run build_runner build` before analyze/test
 - [ ] Money formatter + tests (`lib/core/formatting/`)
 - [ ] Tables, enums and `AppDatabase` with schema version 1 and a migration strategy (`lib/core/db/`)
 - [ ] Seed default categories and the Cash account on create + test
