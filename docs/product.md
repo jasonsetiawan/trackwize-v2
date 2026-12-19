@@ -1,0 +1,50 @@
+# Product brief: Trackwize V2
+
+## Why it exists
+
+Jason wants a personal accountant: log day-to-day money in and out, then get a monthly financial report that answers **"where did my money go?"**.
+
+V2 is a from-scratch rewrite of the first Trackwize app. Nothing is reused from V1's code.
+
+## Who uses it
+
+One person, on one Android phone (currently a Pixel 9 Pro). There are no accounts, no sharing and no server.
+
+## What the monthly report must answer
+
+1. How much came in, how much went out, and what's the net for the month?
+2. Which categories took the most money (amount and % of spending)?
+3. How did spending move across the month (day by day)?
+4. Compared with last month: what went up, and what went down?
+5. (M5) Am I within budget for each category?
+
+The report is the product. Entry screens exist to feed it, so they must be fast: adding a transaction should take only a few seconds.
+
+## Features by milestone
+
+See [roadmap.md](roadmap.md) for status.
+
+- **MVP (M0–M6):**
+  - manual entry of income and expenses
+  - categories, with optional budgets
+  - the monthly report with charts
+  - CSV export
+  - JSON backup and restore
+- **Later:**
+  - M7: receipt photo OCR, on-device, producing a prefilled form
+  - M8: capture from bank and e-wallet notifications, via a review queue (nothing is saved without confirmation)
+
+## Constraints
+
+- **Offline-first and private.** All data stays in a local SQLite database on the phone. No network calls for app features. Backup is a file the user moves themselves.
+- **Single currency: IDR.** Stored as integer rupiah and shown as `Rp 1.250.000`.
+- **Android first.** Other platforms are not planned. Don't add iOS, web or desktop folders.
+- **Locale:** Indonesia (`id_ID`) for number and date formatting. The UI language is English for now.
+
+## Non-goals (don't build unless the roadmap changes)
+
+- Cloud sync, user accounts, multi-device
+- Multi-currency or exchange rates
+- Investment or portfolio tracking
+- Bank API integrations (notification capture in M8 is the only automatic input)
+- Ads, analytics, telemetry
