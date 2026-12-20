@@ -4,6 +4,44 @@ Where the project stands, newest entry first. **Updated only when Jason asks** (
 
 ---
 
+## 2026-12-20: Session 2, M2 data layer merged; M3 waiting on design questions
+
+**Where we are:** M0 (PR #1) and M2 (PR #5) are merged into `develop`. M3 has started on the local branch `milestone/m3-transactions-ui` (not pushed). Its only commit is the plan with six open design questions. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
+
+**Done:**
+- M2 data layer, 8 commits, CI green, rebase-merged:
+  - drift schema v1: `accounts`, `categories`, `transactions` (with `source` and `rawPayload`), `transfers`
+  - seeded categories: Food & Drinks, Snacks, Groceries, Transport, Housing, Bills, Entertainment, Family, Self, Utilities, Fees, Other; income: Salary, Bonus, Interest, Gift, Other Income. One Cash account.
+  - repositories with validation; a transfer fee is a linked Fees expense kept in sync in one SQL transaction
+  - live account balances, and monthly report queries (summary, by category, daily, change from last month)
+  - `formatRupiah`, `Month`, Riverpod providers, `ProviderScope`; 54 tests
+- CI runs `dart run build_runner build`; `*.g.dart` files are gitignored. After cloning or pulling a schema change, run it once locally.
+- Explainer artifacts: system diagram (https://claude.ai/artifact/59PTPQ1ZMCtkZo2J5Pq1YR) and an interactive data-flow walkthrough (https://claude.ai/artifact/WJxEcdB1Q9UgVz4LwXXGo4).
+- M3 plan written: `docs/milestones/m3-transactions-ui.md`.
+
+**Decisions:**
+- D16: accounts and transfers in schema v1; a transfer fee is a linked Fees expense (found by `systemKey`).
+- D17: calendar months in local time, half-open range; daily grouping in Dart.
+- D18: a transaction's kind is copied from its category; accounts and categories are archived, never deleted.
+- D19: generated code is not committed; CI generates it.
+- Monthly bank admin fees and tax on interest go into the same Fees category, logged by hand.
+- Device smoke test skipped for M2 (no screen opens the database yet); M3 does the first on-device check.
+- Backend stays in Dart inside the app: no server, no Rust or Python (D2).
+- Docs and commit messages never use the owner's name: write "the owner".
+
+**Next steps:**
+1. Ask the owner the six open questions in `docs/milestones/m3-transactions-ui.md` (one message, with defaults). Record the answers under "Decided".
+2. Make HTML mockups of each M3 screen and state; no UI code until the owner approves.
+3. Build M3; the phone is needed once the first screen runs.
+
+**Open questions:**
+- The six M3 design questions (see the M3 plan).
+- Whether to replace the owner's name with "the owner" in older docs, `CLAUDE.md`, skills and older journal entries (57 mentions in 12 files).
+- Dependabot PRs #2–#4 (GitHub Actions bumps) are open for the owner to merge or close.
+- Final package ID (D13), due in M1.
+
+---
+
 ## 2026-12-19: Session 1, planning and M0 bootstrap
 
 **Where we are:** M0 (bootstrap) is built locally and verified:
