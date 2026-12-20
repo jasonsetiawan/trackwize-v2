@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase:** M3 (transactions UI), on branch `milestone/m3-transactions-ui`. **First, ask the owner the open questions** in [milestones/m3-transactions-ui.md](milestones/m3-transactions-ui.md), then make the mockups. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
+**Current phase:** M3 (transactions UI), on branch `milestone/m3-transactions-ui`. The open questions are answered (see "Decided" in [milestones/m3-transactions-ui.md](milestones/m3-transactions-ui.md)). Next: the mockups, for the owner to approve before any UI code. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
 
 Each milestone, or sub-phase, gets its own `milestone/<slug>` branch off `develop` and its own PR into `develop`. Plan and checklist for each phase: `docs/milestones/<slug>.md`.
 
