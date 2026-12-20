@@ -76,7 +76,7 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 - [x] Ask the open questions; record the answers under "Decided"
 - [x] Mockups (HTML artifact) for each screen and state, light and dark: empty month, typical month, long list, form errors, transfer with fee, delete confirmation, Portfolio. The owner approved Option 4.
 - [x] Schema v2: account `iconKey` + `colorValue`, migration + migration test, BCA seeded (D20, D21)
-- [ ] Add `go_router`; navigation shell (Transactions, Tracker, Portfolio)
+- [x] Add `go_router`; navigation shell (Transactions, Tracker, Portfolio)
 - [x] Theme from the Option 4 palette, light + dark, Inter bundled (`lib/core/theme/`, D22)
 - [ ] Riverpod providers for the screens (month list, categories, accounts, balances)
 - [ ] Transaction list screen + widget tests
