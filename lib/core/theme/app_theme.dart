@@ -1,23 +1,107 @@
 import 'package:flutter/material.dart';
+import 'package:trackwize/core/theme/app_colors.dart';
+import 'package:trackwize/core/theme/app_palette.dart';
 
-/// The single place where the app's look is defined.
+/// The single place where the app's look is defined: Option 4
+/// "Monochrome", in a light and a dark version. The app follows the phone's
+/// setting (`ThemeMode.system` in app.dart).
 ///
-/// Material 3 derives a complete, accessible colour palette from one seed
-/// colour, so changing [_seed] restyles the whole app.
+/// Widgets never hard-code colours. They read roles: built-in ones from
+/// `Theme.of(context).colorScheme` (e.g. `onSurfaceVariant` for secondary
+/// text) and Trackwize's own from `AppColors.of(context)` (e.g. `moneyIn`).
 //
 // Flutter: `abstract final class` with only static members acts as a
 // namespace. It cannot be instantiated or subclassed, like a Rust module of
 // free functions.
 abstract final class AppTheme {
-  static const Color _seed = Color(0xFF00897B); // teal
+  static const String fontFamily = 'Inter';
 
-  static ThemeData light() =>
-      ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: _seed));
+  /// `t` of the way from [a] to [b], like mixing paint: 0 is [a], 1 is [b].
+  static Color _mix(Color a, Color b, double t) => Color.lerp(a, b, t)!;
 
-  static ThemeData dark() => ThemeData(
-    colorScheme: ColorScheme.fromSeed(
-      seedColor: _seed,
+  static const Color _white = Color(0xFFFFFFFF);
+
+  // Shared by both modes: the header card and the bottom bar stay dark.
+  static final AppColors _shared = AppColors(
+    moneyIn: AppPalette.moneyInOnDark,
+    moneyOut: AppPalette.moneyOutOnDark,
+    header: AppPalette.graphite,
+    onHeader: AppPalette.paper,
+    onHeaderMuted: _mix(AppPalette.stone, AppPalette.paper, 0.25),
+    headerChip: _mix(AppPalette.graphite, AppPalette.paper, 0.07),
+    headerMoneyIn: AppPalette.moneyInOnDark,
+    headerMoneyOut: AppPalette.moneyOutOnDark,
+    navActive: AppPalette.paper,
+    onNavActive: AppPalette.ink,
+  );
+
+  static ThemeData dark() {
+    // Flutter: a ColorScheme names colours by role, not by hue. `surface` is
+    // the background, `onSurface` the text on it, `primary` the main action
+    // colour (buttons), `onPrimary` the text on a button, and so on. Material
+    // widgets pick their colours from these roles automatically.
+    final scheme = ColorScheme(
       brightness: Brightness.dark,
-    ),
+      primary: AppPalette.paper,
+      onPrimary: AppPalette.ink,
+      secondary: AppPalette.stone,
+      onSecondary: AppPalette.ink,
+      error: AppPalette.moneyOutOnDark,
+      onError: AppPalette.ink,
+      surface: AppPalette.ink,
+      onSurface: AppPalette.paper,
+      // Secondary text. The grey is lightened a little so it stays readable
+      // on the cards, not just on the black background.
+      onSurfaceVariant: _mix(AppPalette.stone, AppPalette.paper, 0.15),
+      surfaceContainerLowest: AppPalette.ink,
+      surfaceContainerLow: _mix(AppPalette.ink, AppPalette.graphite, 0.5),
+      surfaceContainer: AppPalette.graphite,
+      surfaceContainerHigh: _mix(AppPalette.graphite, AppPalette.paper, 0.08),
+      surfaceContainerHighest: _mix(
+        AppPalette.graphite,
+        AppPalette.paper,
+        0.14,
+      ),
+      outline: _mix(AppPalette.graphite, AppPalette.paper, 0.3),
+      outlineVariant: _mix(AppPalette.graphite, AppPalette.paper, 0.12),
+    );
+    return _build(scheme, _shared);
+  }
+
+  static ThemeData light() {
+    final background = _mix(AppPalette.paper, _white, 0.6);
+    final scheme = ColorScheme(
+      brightness: Brightness.light,
+      primary: AppPalette.ink,
+      onPrimary: _white,
+      secondary: _mix(AppPalette.stone, AppPalette.ink, 0.4),
+      onSecondary: _white,
+      error: AppPalette.moneyOutOnLight,
+      onError: _white,
+      surface: background,
+      onSurface: AppPalette.ink,
+      onSurfaceVariant: _mix(AppPalette.stone, AppPalette.ink, 0.4),
+      surfaceContainerLowest: _white,
+      surfaceContainerLow: _white,
+      surfaceContainer: _white,
+      surfaceContainerHigh: _mix(_white, AppPalette.ink, 0.05),
+      surfaceContainerHighest: _mix(_white, AppPalette.ink, 0.08),
+      outline: _mix(_white, AppPalette.ink, 0.3),
+      outlineVariant: _mix(_white, AppPalette.ink, 0.08),
+    );
+    return _build(
+      scheme,
+      _shared.copyWith(
+        moneyIn: AppPalette.moneyInOnLight,
+        moneyOut: AppPalette.moneyOutOnLight,
+      ),
+    );
+  }
+
+  static ThemeData _build(ColorScheme scheme, AppColors colors) => ThemeData(
+    colorScheme: scheme,
+    fontFamily: fontFamily,
+    scaffoldBackgroundColor: scheme.surface,
+    extensions: [colors],
   );
 }

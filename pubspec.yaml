@@ -31,3 +31,20 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  # Inter 4.1 (https://github.com/rsms/inter), bundled because the app has no
+  # network access (D2). SIL Open Font License: assets/fonts/inter/OFL.txt.
+  # Each file is one weight; Flutter picks it from TextStyle.fontWeight.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/inter/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/inter/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/inter/Inter-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/inter/Inter-ExtraBold.ttf
+          weight: 800

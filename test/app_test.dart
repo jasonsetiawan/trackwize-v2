@@ -14,4 +14,17 @@ void main() {
     expect(find.text('Trackwize'), findsOneWidget);
     expect(find.byIcon(Icons.account_balance_wallet_outlined), findsOneWidget);
   });
+
+  testWidgets('follows the phone: light by day, dark when the phone is dark', (
+    tester,
+  ) async {
+    // Flutter: `tester.platformDispatcher` fakes what the phone reports,
+    // here its light/dark setting.
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(const ProviderScope(child: TrackwizeApp()));
+
+    final context = tester.element(find.text('Trackwize'));
+    expect(Theme.of(context).brightness, Brightness.dark);
+  });
 }
