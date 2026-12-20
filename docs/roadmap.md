@@ -12,10 +12,10 @@ A phase's PR sets its own row to ✅ in its last commit, so the status is right 
 |---|---|---|---|
 | M0 | `m0-bootstrap` | Flutter scaffold, lints, CLAUDE.md and docs, Claude Code skills and hook, Dart MCP, CI, Dependabot | ✅ |
 | M1 | `m1-release-pipeline` | Release signing (`key.properties`, gitignored), `release.yml` (tag → signed APK on GitHub Releases), `release` skill (develop → main), final package ID (D13) | ⏳ |
-| M2 | `m2-data-layer` | Drift schema (accounts, categories, transactions incl. `source`/`rawPayload`, transfers), account balances, seeded categories, repositories, monthly aggregation queries, unit tests. Adds Riverpod and build_runner to CI. | 🚧 |
+| M2 | `m2-data-layer` | Drift schema (accounts, categories, transactions incl. `source`/`rawPayload`, transfers), account balances, seeded categories, repositories, monthly aggregation queries, unit tests. Adds Riverpod and build_runner to CI. | ✅ |
 | M3 | `m3-transactions-ui` | Mockup first. Transaction list grouped by day, add/edit/delete form, category picker, `go_router` | ⏳ |
 | M4 | `m4-monthly-report` | Mockup first. Month picker, totals, spending-by-category chart, daily trend, month-over-month comparison (`fl_chart`) | ⏳ |
-| M5 | `m5-categories-settings` | Category management, optional monthly budgets with progress | ⏳ |
+| M5 | `m5-categories-settings` | Account and category management (add, rename, archive, opening balances), optional monthly budgets with progress | ⏳ |
 | M6 | `m6-backup-export` | CSV export, JSON backup and restore. Then **v2.0.0 release** (`develop` → `main`). | ⏳ |
 | M7 | `m7-receipt-ocr` | On-device receipt OCR (ML Kit) → prefilled form, `source=ocr` | 💤 |
 | M8 | `m8-notification-capture` | Bank/e-wallet notification listener, a parser per app, review queue, `/security-review` | 💤 |
