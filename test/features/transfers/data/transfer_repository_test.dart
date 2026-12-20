@@ -19,9 +19,7 @@ void main() {
     db = openTestDatabase();
     repo = TransferRepository(db);
     cash = await cashAccountId(db);
-    bank = await db
-        .into(db.accounts)
-        .insert(AccountsCompanion.insert(name: 'BCA', type: AccountType.bank));
+    bank = await bcaAccountId(db);
     ewallet = await db
         .into(db.accounts)
         .insert(

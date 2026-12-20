@@ -21,6 +21,8 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Live account balances and total wealth.
 - Monthly report queries: income, spending and net; spending by category with shares; daily spending; change per category from the previous month.
 - `formatRupiah` (`Rp 1.250.000`), `Month` (calendar month range), Riverpod providers and `ProviderScope`.
+- Database schema v2: each account has an icon and a colour, set from its type (cash, bank, e-wallet). A v1 database upgrades in place and keeps its rows; the upgrade is tested against a frozen copy of the v1 schema.
+- A BCA bank account is seeded beside Cash on a new install (until account management arrives in M5).
 
 ### Changed
 

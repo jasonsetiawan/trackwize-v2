@@ -130,9 +130,7 @@ void main() {
   });
 
   test('a transfer fee cannot be edited or deleted directly', () async {
-    final bank = await db
-        .into(db.accounts)
-        .insert(AccountsCompanion.insert(name: 'BCA', type: AccountType.bank));
+    final bank = await bcaAccountId(db);
     final transferId = await TransferRepository(db).add(
       amount: 100000,
       fee: 2500,

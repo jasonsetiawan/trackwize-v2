@@ -35,15 +35,22 @@ void main() {
   group('add', () {
     test('appends with the next sort order', () async {
       final id = await accounts.add(
-        name: '  BCA  ',
-        type: AccountType.bank,
+        name: '  GoPay  ',
+        type: AccountType.ewallet,
         openingBalance: 500000,
       );
-      final bca = await accounts.getById(id);
-      expect(bca!.name, 'BCA');
-      expect(bca.sortOrder, 1);
+      final gopay = await accounts.getById(id);
+      expect(gopay!.name, 'GoPay');
+      expect(gopay.sortOrder, 2);
       final names = (await accounts.watchAll().first).map((a) => a.name);
-      expect(names, ['Cash', 'BCA']);
+      expect(names, ['Cash', 'BCA', 'GoPay']);
+    });
+
+    test('starts with its type\'s icon and colour', () async {
+      final id = await accounts.add(name: 'GoPay', type: AccountType.ewallet);
+      final gopay = await accounts.getById(id);
+      expect(gopay!.iconKey, AccountType.ewallet.defaultIconKey);
+      expect(gopay.colorValue, AccountType.ewallet.defaultColorValue);
     });
 
     test('rejects blank and duplicate names', () async {
@@ -61,13 +68,20 @@ void main() {
   test('archived accounts are hidden unless asked for', () async {
     final id = await accounts.add(name: 'Old', type: AccountType.ewallet);
     await accounts.setArchived(id, archived: true);
-    expect((await accounts.watchAll().first).map((a) => a.name), ['Cash']);
+    expect((await accounts.watchAll().first).map((a) => a.name), [
+      'Cash',
+      'BCA',
+    ]);
     expect(
       (await accounts.watchAll(includeArchived: true).first).map((a) => a.name),
-      ['Cash', 'Old'],
+      ['Cash', 'BCA', 'Old'],
     );
-    expect(await balances(), {'Cash': 0});
-    expect(await balances(includeArchived: true), {'Cash': 0, 'Old': 0});
+    expect(await balances(), {'Cash': 0, 'BCA': 0});
+    expect(await balances(includeArchived: true), {
+      'Cash': 0,
+      'BCA': 0,
+      'Old': 0,
+    });
   });
 
   group('balances', () {
@@ -79,7 +93,7 @@ void main() {
     setUp(() async {
       cash = await cashAccountId(db);
       bank = await accounts.add(
-        name: 'BCA',
+        name: 'Jago',
         type: AccountType.bank,
         openingBalance: 1000000,
       );
@@ -88,7 +102,7 @@ void main() {
     });
 
     test('start at the opening balance', () async {
-      expect(await balances(), {'Cash': 0, 'BCA': 1000000});
+      expect(await balances(), {'Cash': 0, 'BCA': 0, 'Jago': 1000000});
     });
 
     test('income adds and expenses subtract', () async {
@@ -104,7 +118,7 @@ void main() {
         categoryId: snacks,
         occurredAt: day,
       );
-      expect(await balances(), {'Cash': 0, 'BCA': 5985000});
+      expect(await balances(), {'Cash': 0, 'BCA': 0, 'Jago': 5985000});
     });
 
     test(
@@ -118,7 +132,7 @@ void main() {
           toAccountId: cash,
           occurredAt: day,
         );
-        expect(await balances(), {'Cash': 200000, 'BCA': 797500});
+        expect(await balances(), {'Cash': 200000, 'BCA': 0, 'Jago': 797500});
         final after = totalBalance(await accounts.watchBalances().first);
         expect(before - after, 2500);
       },

@@ -25,6 +25,19 @@ class Accounts extends Table {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
   BoolColumn get isArchived => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // Added in schema v2. The defaults exist so SQLite can add these NOT NULL
+  // columns to rows that already exist; the migration then sets each row
+  // from its type, and new accounts get their type's values from the code
+  // (see AccountType).
+
+  /// A name the UI maps to an icon, like [Categories.iconKey].
+  TextColumn get iconKey =>
+      text().withDefault(const Constant('account_balance_wallet'))();
+
+  /// ARGB colour, like `0xFF1565C0`.
+  IntColumn get colorValue =>
+      integer().withDefault(const Constant(0xFF8B8589))();
 }
 
 @DataClassName('Category')
