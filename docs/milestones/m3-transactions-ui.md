@@ -1,7 +1,7 @@
 # M3: Transactions UI
 
-> **Status: questions answered (see "Decided"). Next: the mockups.**
-> Write no UI code until the owner approves the mockups (D12).
+> **Status: mockups approved (Option 4, Monochrome). Next: schema v2, then the screens.**
+> Mockups: https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy (page "Option 4 · Monochrome"). Build only what they show (D12); sizes and spacing get fine-tuned on the phone.
 
 **Goal:** the first real screens. Log an expense, income or transfer in a few seconds, and see the month's entries grouped by day. Built on the M2 data layer.
 
@@ -40,14 +40,17 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 2. **Navigation:** a bottom bar with 3 tabs, **Transactions**, **Tracker** (the report, a placeholder until M4) and **Portfolio** (each account's balance; account management in M5). A **+** button opens the add form. Settings go behind a gear icon on Portfolio.
 3. **Add form:** the default, plus a **Description** field. This is the existing `note` column, labelled "Description" in the UI, placed under the amount and shown on the list row. No schema change.
 4. **List:** the default, except **delete asks for confirmation** (a dialog). No Undo snackbar.
-5. **Visual direction:** a palette of 4 colours, using the 60-30-10 rule:
-   - `#1B262C` dominant (60%): background in dark mode
-   - `#0F4C75` secondary (30%): cards, bars, surfaces
-   - `#3282B8` accent (10%): buttons, selected state, the + button
-   - `#BBE1FA` light: text and highlights in dark mode, the tinted background in light mode
-   - **Theme: follow the phone.** Light mode maps the same 4 colours the other way round. The mockup shows both modes.
-   - Red and green are used only for money out and in.
-   - **Swapping the palette:** the 4 colours sit in one place (`lib/core/theme/`), so a new 4-colour combination is a 4-line change. The mockup lets the owner paste a different 4 colours to try one out.
+5. **Visual direction: Option 4, "Monochrome"** (chosen from 5 options on the [mockup canvas](https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy#page-opt4)).
+   - **Palette and roles:**
+     - `#050505` near-black: dark-mode background; text and buttons in light mode
+     - `#242424`: cards, the header card, the floating bottom bar (dark in both modes)
+     - `#EAE6E1` warm off-white: dark-mode text and buttons (black text on them)
+     - `#8B8589` warm grey: secondary text and icons (lightened slightly on cards, to stay readable)
+   - **Colour only where it means something:** red for money out, green for money in, and a small tint on each category icon (kept so M4's charts can tell categories apart).
+   - **Theme: follow the phone.** Light mode: warm near-white background, white cards, black buttons; the header card and bar stay dark.
+   - **Font:** Inter, bundled as an asset (no runtime download, D2).
+   - **Layout ("modern"), the same in all 5 options:** a large net-for-the-month figure with Income and Spent cards below it; each day's rows grouped in one rounded card; tinted rounded-square category icons; a floating pill bottom bar where only the active tab shows its label; a pill Expense / Income / Transfer switch; a large centred amount; account and date as chips; delete confirmed in a bottom sheet.
+   - **Changing the palette later** is cheap: the colours live only in `lib/core/theme/`. Option 5 (the same, plus `#E5C158` gold on the + button, Save and selected states) is the known alternative.
 6. **Out of scope:** search and filters, recurring transactions, receipt photos (M7).
 
 ## Scope
@@ -71,10 +74,10 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 ## Tasks
 
 - [x] Ask the open questions; record the answers under "Decided"
-- [ ] Mockups (HTML artifact) for each screen and state, light and dark: empty month, typical month, long list, form errors, transfer with fee, delete confirmation, Portfolio. The owner approves before any code.
+- [x] Mockups (HTML artifact) for each screen and state, light and dark: empty month, typical month, long list, form errors, transfer with fee, delete confirmation, Portfolio. The owner approved Option 4.
 - [ ] Schema v2: account `iconKey` + `color`, migration + migration test, BCA seeded
 - [ ] Add `go_router`; navigation shell (Transactions, Tracker, Portfolio)
-- [ ] Theme from the 4-colour palette, light + dark (`lib/core/theme/`)
+- [ ] Theme from the Option 4 palette, light + dark, Inter bundled (`lib/core/theme/`)
 - [ ] Riverpod providers for the screens (month list, categories, accounts, balances)
 - [ ] Transaction list screen + widget tests
 - [ ] Add/edit form (expense, income, transfer, description) + widget tests
