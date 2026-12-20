@@ -20,9 +20,7 @@ void main() {
     report = ReportRepository(db);
     transactions = TransactionRepository(db);
     cash = await cashAccountId(db);
-    bank = await db
-        .into(db.accounts)
-        .insert(AccountsCompanion.insert(name: 'BCA', type: AccountType.bank));
+    bank = await bcaAccountId(db);
   });
   tearDown(() => db.close());
 

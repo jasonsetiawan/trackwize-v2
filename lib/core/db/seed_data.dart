@@ -50,6 +50,18 @@ final List<CategoriesCompanion> defaultCategories = [
   _category(4, 'Other Income', _i, 'more_horiz', 0xFFBDBDBD),
 ];
 
+AccountsCompanion _account(int sortOrder, String name, AccountType type) =>
+    AccountsCompanion.insert(
+      name: name,
+      type: type,
+      sortOrder: Value(sortOrder),
+      iconKey: Value(type.defaultIconKey),
+      colorValue: Value(type.defaultColorValue),
+    );
+
+// BCA is seeded until account management lands in M5 (the owner's call).
+// A new install only; the v1 → v2 migration doesn't add it.
 final List<AccountsCompanion> defaultAccounts = [
-  AccountsCompanion.insert(name: 'Cash', type: AccountType.cash),
+  _account(0, 'Cash', AccountType.cash),
+  _account(1, 'BCA', AccountType.bank),
 ];

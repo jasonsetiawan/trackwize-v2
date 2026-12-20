@@ -14,9 +14,14 @@ Future<int> categoryId(AppDatabase db, String name) async {
 }
 
 /// The seeded Cash account's id.
-Future<int> cashAccountId(AppDatabase db) async {
+Future<int> cashAccountId(AppDatabase db) => _accountId(db, 'Cash');
+
+/// The seeded BCA (bank) account's id.
+Future<int> bcaAccountId(AppDatabase db) => _accountId(db, 'BCA');
+
+Future<int> _accountId(AppDatabase db, String name) async {
   final row = await (db.select(
     db.accounts,
-  )..where((a) => a.name.equals('Cash'))).getSingle();
+  )..where((a) => a.name.equals(name))).getSingle();
   return row.id;
 }

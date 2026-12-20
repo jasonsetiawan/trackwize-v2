@@ -21,8 +21,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Bump this and add a step to [migration] whenever tables.dart changes.
+  /// Then add that version's frozen SQL to test/core/db/schemas.dart and an
+  /// upgrade test (see migration_test.dart).
+  ///
+  /// History:
+  /// - 1: M2, the first schema.
+  /// - 2: M3, accounts get `icon_key` and `color_value`.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -34,6 +40,27 @@ class AppDatabase extends _$AppDatabase {
         b.insertAll(categories, defaultCategories);
         b.insertAll(accounts, defaultAccounts);
       });
+    },
+    // Flutter (drift): runs instead of onCreate when the phone already has
+    // an older database file. SQLite stores the file's version in
+    // `PRAGMA user_version`; drift compares it with [schemaVersion]. Each
+    // `if` upgrades one step, so a v1 file walks 1 → 2 → 3 … in order and
+    // keeps all its rows. Never edit a released step: add a new one.
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(accounts, accounts.iconKey);
+        await m.addColumn(accounts, accounts.colorValue);
+        for (final type in AccountType.values) {
+          await (update(
+            accounts,
+          )..where((a) => a.type.equalsValue(type))).write(
+            AccountsCompanion(
+              iconKey: Value(type.defaultIconKey),
+              colorValue: Value(type.defaultColorValue),
+            ),
+          );
+        }
+      }
     },
     beforeOpen: (details) async {
       // SQLite ignores foreign keys unless this is switched on for each

@@ -49,12 +49,27 @@ void main() {
     expect(fees.kind, CategoryKind.expense);
   });
 
-  test('seeds one Cash account with a zero opening balance', () async {
-    final accounts = await db.select(db.accounts).get();
-    expect(accounts, hasLength(1));
-    expect(accounts.single.name, 'Cash');
-    expect(accounts.single.type, AccountType.cash);
-    expect(accounts.single.openingBalance, 0);
+  test(
+    'seeds Cash and BCA, in order, at zero, with icons and colours',
+    () async {
+      final accounts = await (db.select(
+        db.accounts,
+      )..orderBy([(a) => OrderingTerm(expression: a.sortOrder)])).get();
+      expect(accounts.map((a) => (a.name, a.type)), [
+        ('Cash', AccountType.cash),
+        ('BCA', AccountType.bank),
+      ]);
+      for (final a in accounts) {
+        expect(a.openingBalance, 0);
+        expect(a.iconKey, a.type.defaultIconKey);
+        expect(a.colorValue, a.type.defaultColorValue);
+      }
+    },
+  );
+
+  test('a new install is at schema version 2', () async {
+    final row = await db.customSelect('PRAGMA user_version').getSingle();
+    expect(row.read<int>('user_version'), 2);
   });
 
   test('foreign keys are enforced', () async {

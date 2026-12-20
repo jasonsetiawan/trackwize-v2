@@ -67,6 +67,8 @@ class AccountRepository {
             type: type,
             openingBalance: Value(openingBalance),
             sortOrder: Value((row.read(maxOrder) ?? -1) + 1),
+            iconKey: Value(type.defaultIconKey),
+            colorValue: Value(type.defaultColorValue),
           ),
         );
   }
