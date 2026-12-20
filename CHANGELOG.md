@@ -26,6 +26,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Monochrome theme (the approved M3 design), light and dark, following the phone's setting. Inter font bundled in the app. Tests check that every text colour is readable (contrast ≥ 4.5:1).
 - Navigation (`go_router`): a floating bottom bar with three tabs, Transactions, Tracker and Portfolio, each keeping its own place; a + button on Transactions opens the entry form full-screen. The tabs and the form are placeholders until their screens are built.
 - On-device database test (`integration_test/`): a real database file on the phone is seeded, saved to and reopened, and the v1 → v2 upgrade runs on Android's SQLite. First passed on the Pixel 9 Pro.
+- Data for the M3 screens: the selected month (steps back and forward), that month's entries grouped by day with day totals, the month summary, accounts, categories by kind and balances. A transfer's fee shows inside the transfer row instead of as a separate expense.
 
 ### Changed
 
