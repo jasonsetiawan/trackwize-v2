@@ -14,16 +14,17 @@
   - shared money formatter in `lib/core/formatting/` (`Rp 1.250.000`, `intl`, `id_ID`)
   - Riverpod providers for the database and repositories (hand-written, D6), and `ProviderScope` in `main.dart`
   - `build_runner` codegen; generated `*.g.dart` gitignored and generated in CI
+  - `Month` (calendar month as a half-open local-time range) and `ValidationException` in `lib/core/`
 - **Out:**
   - any screen or UI change (M3, M4)
   - account and category management screens, and budgets (M5). Budgets get their own table and migration then.
   - per-account filters in the report (later, if wanted)
   - backup/export (M6)
 
-## Schema v1 (draft)
+## Schema v1
 
 - **accounts:** `id`, `name` (unique), `type` (`cash | bank | ewallet`), `openingBalance` (int rupiah, may be 0), `sortOrder`, `isArchived`, `createdAt`
-- **categories:** `id`, `name` (unique), `kind` (`expense | income`), `iconKey` (string, mapped to an icon in M3), `colorValue` (int ARGB), `sortOrder`, `isArchived`, `createdAt`
+- **categories:** `id`, `name` (unique), `kind` (`expense | income`), `iconKey` (string, mapped to an icon in M3), `colorValue` (int ARGB), `sortOrder`, `isArchived`, `systemKey` (nullable, unique; `fees` marks the Fees category so code never depends on its name), `createdAt`
 - **transactions:** `id`, `amount` (int rupiah, > 0; the direction comes from `kind`), `kind` (`expense | income`, must match the category), `accountId` (FK), `categoryId` (FK), `occurredAt` (local date-time), `note` (nullable), `source`, `rawPayload` (nullable), `createdAt`, `updatedAt`
 - **transfers:** `id`, `amount` (> 0), `fee` (≥ 0, default 0), `fromAccountId`, `toAccountId` (must differ), `feeTransactionId` (nullable FK to `transactions`), `occurredAt`, `note` (nullable), `createdAt`, `updatedAt`.
   - A fee > 0 creates a linked **expense** transaction (category **Fees**, from-account, same date) inside the same DB transaction. So the fee lowers the from-account's balance and total wealth, and the report counts it as spending.
@@ -40,20 +41,20 @@
 
 ## Tasks
 
-- [ ] Add `drift`, `drift_flutter`, `flutter_riverpod`, `intl`, `path_provider` and dev deps `drift_dev`, `build_runner`
-- [ ] Gitignore `*.g.dart`; CI runs `dart run build_runner build` before analyze/test
-- [ ] Money formatter + tests (`lib/core/formatting/`)
-- [ ] Tables, enums and `AppDatabase` with schema version 1 and a migration strategy (`lib/core/db/`)
-- [ ] Seed default categories and the Cash account on create + test
-- [ ] `AccountRepository` (incl. balances) + tests
-- [ ] `CategoryRepository` + tests
-- [ ] `TransactionRepository` (add, update, delete, get, watch by month) + validation (amount > 0, kind matches category) + tests
-- [ ] `TransferRepository` + validation (amount > 0, fee ≥ 0, different accounts) + linked fee transaction on add/edit/delete + tests
-- [ ] Report queries (`lib/features/report/data/`) and domain models (`MonthlySummary`, `CategorySpending`, `DailyTotal`, `CategoryChange`) + tests, including month boundaries and empty months
-- [ ] Riverpod providers + `ProviderScope`; app test still passes
-- [ ] Decisions added to `docs/decisions.md` (accounts and transfers in schema v1; calendar months in local time; generated code not committed)
-- [ ] `docs/product.md` updated: accounts are part of the MVP
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+- [x] Add `drift`, `drift_flutter`, `flutter_riverpod`, `intl` and dev deps `drift_dev`, `build_runner` (`path_provider` wasn't needed: `drift_flutter` finds the folder itself)
+- [x] Gitignore `*.g.dart`; CI runs `dart run build_runner build` before analyze/test
+- [x] Money formatter + tests (`lib/core/formatting/`)
+- [x] Tables, enums and `AppDatabase` with schema version 1 and a migration strategy (`lib/core/db/`)
+- [x] Seed default categories and the Cash account on create + test
+- [x] `AccountRepository` (incl. balances) + tests
+- [x] `CategoryRepository` + tests
+- [x] `TransactionRepository` (add, update, delete, get, watch by month) + validation (amount > 0, kind matches category) + tests
+- [x] `TransferRepository` + validation (amount > 0, fee ≥ 0, different accounts) + linked fee transaction on add/edit/delete + tests
+- [x] Report queries (`lib/features/report/data/`) and domain models (`MonthlySummary`, `CategorySpending`, `DailyTotal`, `CategoryChange`) + tests, including month boundaries and empty months
+- [x] Riverpod providers + `ProviderScope`; app test still passes
+- [x] Decisions added to `docs/decisions.md` (accounts and transfers in schema v1; calendar months in local time; generated code not committed)
+- [x] `docs/product.md` updated: accounts are part of the MVP
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## Test plan
 
@@ -62,12 +63,12 @@
 - Balance tests: opening balance, income, expenses, transfers in and out, transfer fees (from-account loses amount + fee, fee shows as Fees spending), editing a fee from 0 → >0 → 0, deleting a transfer with a fee, archived accounts.
 - Formatter tests: 0, thousands, millions, negative.
 - `flutter analyze` 0 issues, `flutter test` passes, locally and in CI.
-- Device smoke test: the app still launches and the database opens on the Pixel (no visible change). If the phone isn't available, the PR says so.
+- Device smoke test: **skipped for M2** (Jason's call). No screen opens the database until M3, so a launch would only show the unchanged home screen. M3 does the first on-device database check.
 
 ## Flutter concepts introduced
 
 - `pubspec.yaml` dependencies vs dev dependencies, `build_runner` code generation, `part` files
 - Drift: tables as Dart classes, type converters/enums, `select`/`insert`/`update`, `Future` vs `Stream` (`watch`), `GROUP BY` aggregates, migrations, in-memory test databases
 - `async`/`await`, `Future`, `Stream`
-- Riverpod: `ProviderScope`, `Provider`, `ref.watch`/`ref.read`, `ref.onDispose`, overriding providers in tests
+- Riverpod: `ProviderScope`, `Provider`, `ref.watch`/`ref.read`, `ref.onDispose`, overriding providers in tests (`ProviderContainer`)
 - Unit tests with `test`/`group`/`setUp`/`tearDown`

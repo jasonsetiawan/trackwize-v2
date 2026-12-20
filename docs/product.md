@@ -18,6 +18,8 @@ One person, on one Android phone (currently a Pixel 9 Pro). There are no account
 4. Compared with last month: what went up, and what went down?
 5. (M5) Am I within budget for each category?
 
+Alongside the report, the app shows each account's balance and the total across all accounts.
+
 The report is the product. Entry screens exist to feed it, so they must be fast: adding a transaction should take only a few seconds.
 
 ## Features by milestone
@@ -26,6 +28,7 @@ See [roadmap.md](roadmap.md) for status.
 
 - **MVP (M0–M6):**
   - manual entry of income and expenses
+  - accounts (cash, bank, e-wallet) with live balances, and transfers between them. A transfer is never income or spending; its fee is (D16).
   - categories, with optional budgets
   - the monthly report with charts
   - CSV export

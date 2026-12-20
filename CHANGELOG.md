@@ -16,3 +16,12 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - CI on GitHub Actions: format check, analyze, tests with coverage, debug APK build.
 - Dependabot for pub packages and GitHub Actions, plus a PR template.
 - Project docs: product brief, roadmap, decision log, workflow, journal.
+- Local database (drift, schema v1): accounts, categories, transactions and transfers, seeded on first open with default categories (incl. Snacks, Fees, Interest) and a Cash account.
+- Repositories with validation: transactions take their kind from the category; transfers keep an optional fee as a linked Fees expense, updated in one SQL transaction.
+- Live account balances and total wealth.
+- Monthly report queries: income, spending and net; spending by category with shares; daily spending; change per category from the previous month.
+- `formatRupiah` (`Rp 1.250.000`), `Month` (calendar month range), Riverpod providers and `ProviderScope`.
+
+### Changed
+
+- CI generates drift code with `build_runner` before analyzing and testing; generated `*.g.dart` files are no longer committed.
