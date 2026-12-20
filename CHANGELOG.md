@@ -23,6 +23,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - `formatRupiah` (`Rp 1.250.000`), `Month` (calendar month range), Riverpod providers and `ProviderScope`.
 - Database schema v2: each account has an icon and a colour, set from its type (cash, bank, e-wallet). A v1 database upgrades in place and keeps its rows; the upgrade is tested against a frozen copy of the v1 schema.
 - A BCA bank account is seeded beside Cash on a new install (until account management arrives in M5).
+- On-device database test (`integration_test/`): a real database file on the phone is seeded, saved to and reopened, and the v1 → v2 upgrade runs on Android's SQLite. First passed on the Pixel 9 Pro.
 
 ### Changed
 
