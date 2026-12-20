@@ -83,7 +83,8 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 - [ ] Add/edit form (expense, income, transfer, description) + widget tests
 - [ ] Delete with confirmation dialog + test
 - [ ] Portfolio tab (balances) + widget test
-- [ ] Phone: first on-device database check, then the owner fine-tunes with hot reload
+- [x] Phone: first on-device database check (`integration_test/database_on_device_test.dart`, passed on the Pixel 9 Pro)
+- [ ] Phone: the owner fine-tunes the screens with hot reload
 - [ ] Decisions added to `docs/decisions.md`
 - [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 

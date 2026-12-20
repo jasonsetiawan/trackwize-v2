@@ -54,6 +54,7 @@ An offline-first Android app (Flutter) that turns day-to-day transactions into a
 | Analyze, must be 0 issues | `flutter analyze` |
 | Test | `flutter test` |
 | Run on phone | `flutter run -d <id>` (`flutter devices`; a one-shot smoke test adds `--no-resident`) |
+| On-device tests (phone only, not in CI) | `flutter test integration_test -d <id>` |
 
 ## Environment
 
