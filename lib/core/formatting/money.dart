@@ -11,3 +11,8 @@ final NumberFormat _rupiah = NumberFormat.currency(
 
 /// Formats whole rupiah as `Rp 1.250.000` (D3: money is always `int`).
 String formatRupiah(int amount) => _rupiah.format(amount);
+
+/// Like [formatRupiah], with a `+` on amounts above zero: `+Rp 150.000`,
+/// `-Rp 87.000`, `Rp 0`. For totals that can go either way.
+String formatSignedRupiah(int amount) =>
+    amount > 0 ? '+${formatRupiah(amount)}' : formatRupiah(amount);

@@ -8,4 +8,14 @@ void main() {
     test('millions', () => expect(formatRupiah(1250000), 'Rp 1.250.000'));
     test('negative', () => expect(formatRupiah(-15000), '-Rp 15.000'));
   });
+
+  group('formatSignedRupiah', () {
+    test('gains get a plus', () {
+      expect(formatSignedRupiah(150000), '+Rp 150.000');
+    });
+    test('losses keep their minus', () {
+      expect(formatSignedRupiah(-87000), '-Rp 87.000');
+    });
+    test('zero has no sign', () => expect(formatSignedRupiah(0), 'Rp 0'));
+  });
 }

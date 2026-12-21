@@ -98,9 +98,49 @@ abstract final class AppTheme {
     );
   }
 
+  /// A category's colour as an icon colour. On dark cards the stored colour
+  /// is used as it is; on white cards it is darkened so it stays visible.
+  static Color categoryInk(Color color, Brightness brightness) =>
+      brightness == Brightness.dark
+      ? color
+      : _mix(color, const Color(0xFF000000), 0.4);
+
+  // Sizes and weights from the approved mockup. Only the styles the app uses
+  // are set; Flutter fills the rest of the TextTheme with its defaults.
+  //
+  // Flutter: widgets read these as `Theme.of(context).textTheme.titleSmall`,
+  // and can adjust one with `.copyWith(color: ...)`. The names are Material
+  // roles (display > headline > title > body > label), not fixed sizes.
+  static const TextTheme _text = TextTheme(
+    // The month's net amount.
+    displaySmall: TextStyle(
+      fontSize: 36,
+      height: 42 / 36,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -1.08,
+    ),
+    // Screen titles ("December 2026").
+    headlineSmall: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.44,
+    ),
+    titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+    // Amounts on the header card.
+    titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+    // A row's title and amount.
+    titleSmall: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    bodyMedium: TextStyle(fontSize: 15, height: 22 / 15),
+    // A row's second line.
+    bodySmall: TextStyle(fontSize: 12),
+    // Day headers.
+    labelMedium: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+  );
+
   static ThemeData _build(ColorScheme scheme, AppColors colors) => ThemeData(
     colorScheme: scheme,
     fontFamily: fontFamily,
+    textTheme: _text,
     scaffoldBackgroundColor: scheme.surface,
     extensions: [colors],
   );
