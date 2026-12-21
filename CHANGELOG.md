@@ -27,6 +27,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Navigation (`go_router`): a floating bottom bar with three tabs, Transactions, Tracker and Portfolio, each keeping its own place; a + button on Transactions opens the entry form full-screen. The tabs and the form are placeholders until their screens are built.
 - On-device database test (`integration_test/`): a real database file on the phone is seeded, saved to and reopened, and the v1 → v2 upgrade runs on Android's SQLite. First passed on the Pixel 9 Pro.
 - Data for the M3 screens: the selected month (steps back and forward), that month's entries grouped by day with day totals, the month summary, accounts, categories by kind and balances. A transfer's fee shows inside the transfer row instead of as a separate expense.
+- Transactions screen: month switcher, a card with the month's net, income and spending, and the month's entries in day cards whose headers (Today, Yesterday, Fri, 18 Dec, with the day's total) stick while scrolling. Transfers show their fee inside the row. An empty month says so.
 
 ### Changed
 
