@@ -2,6 +2,7 @@
 // that would clash with the database's Category row class.
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:trackwize/core/db/app_database.dart';
+import 'package:trackwize/features/transactions/domain/entry_form.dart';
 
 /// One row of the Transactions list: an income or expense, or a transfer.
 //
@@ -21,6 +22,9 @@ sealed class Entry {
   /// subtracts, and a transfer only subtracts its fee (moving money between
   /// your own accounts is neither income nor spending).
   int get dayEffect;
+
+  /// Where this entry is saved, to open it in the form.
+  EntryRef get ref;
 }
 
 /// An income or expense, with the category and account it belongs to.
@@ -45,6 +49,9 @@ final class TransactionEntry extends Entry {
 
   @override
   int get dayEffect => isIncome ? transaction.amount : -transaction.amount;
+
+  @override
+  EntryRef get ref => EntryRef.transaction(transaction.id);
 }
 
 /// Money moved between two accounts. Its fee, if any, is shown inside this
@@ -68,6 +75,9 @@ final class TransferEntry extends Entry {
 
   @override
   int get dayEffect => -transfer.fee;
+
+  @override
+  EntryRef get ref => EntryRef.transfer(transfer.id);
 }
 
 /// The entries of one calendar day, newest first.

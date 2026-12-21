@@ -1,0 +1,233 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:trackwize/app.dart';
+import 'package:trackwize/core/db/app_database.dart';
+import 'package:trackwize/core/router/app_router.dart';
+import 'package:trackwize/features/transactions/data/transaction_repository.dart';
+import 'package:trackwize/features/transactions/domain/entry_form.dart';
+import 'package:trackwize/features/transactions/presentation/entry_form_screen.dart';
+import 'package:trackwize/features/transfers/data/transfer_repository.dart';
+
+import '../../../helpers/test_app.dart';
+import '../../../helpers/test_database.dart';
+
+// These tests drive the whole app, as you would: tap +, fill in the form,
+// Save, then check the list.
+
+void main() {
+  /// Starts the app on a tall phone-width screen, so the whole form fits.
+  Future<void> startApp(WidgetTester tester, AppDatabase db) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(412, 1400);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(overrides: testOverrides(db), child: const TrackwizeApp()),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openNewEntry(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Add entry'));
+    await tester.pumpAndSettle();
+  }
+
+  Finder amountField() => find.byKey(const ValueKey('amount'));
+  Finder descriptionField() => find.byKey(const ValueKey('description'));
+
+  /// Picks [name] in the account sheet that is open.
+  Future<void> pickInSheet(WidgetTester tester, String name) async {
+    await tester.tap(
+      find.descendant(of: find.byType(BottomSheet), matching: find.text(name)),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgetsWithDb('adds an expense and shows it in the list', (
+    tester,
+    db,
+  ) async {
+    await startApp(tester, db);
+    await openNewEntry(tester);
+    expect(find.text('New entry'), findsOneWidget);
+    // The date starts as today, the account as the first one.
+    expect(find.text('Today, 20 Dec'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+
+    await tester.enterText(amountField(), '25000');
+    expect(find.text('25.000'), findsOneWidget);
+    await tester.enterText(descriptionField(), 'Lunch at Warteg Bahari');
+    await tapText(tester, 'Food & Drinks');
+    await tapText(tester, 'Save');
+
+    expect(find.byType(EntryFormScreen), findsNothing);
+    expect(find.text('Lunch at Warteg Bahari'), findsOneWidget);
+    expect(find.text('Food & Drinks · Cash'), findsOneWidget);
+    // The row, its day's total and the month's net.
+    expect(find.text('-Rp 25.000'), findsNWidgets(3));
+  });
+
+  testWidgetsWithDb('shows what is missing, and clears it once fixed', (
+    tester,
+    db,
+  ) async {
+    await startApp(tester, db);
+    await openNewEntry(tester);
+
+    await tapText(tester, 'Save');
+    expect(find.text('Enter an amount above 0'), findsOneWidget);
+    expect(find.text('Pick a category'), findsOneWidget);
+    expect(find.byType(EntryFormScreen), findsOneWidget);
+
+    await tester.enterText(amountField(), '18000');
+    await tester.pump();
+    expect(find.text('Enter an amount above 0'), findsNothing);
+    await tapText(tester, 'Snacks');
+    expect(find.text('Pick a category'), findsNothing);
+
+    await tapText(tester, 'Save');
+    // The row, its day's total and the month's net.
+    expect(find.text('-Rp 18.000'), findsNWidgets(3));
+  });
+
+  testWidgetsWithDb('income uses the income categories', (tester, db) async {
+    await startApp(tester, db);
+    await openNewEntry(tester);
+    expect(find.text('Food & Drinks'), findsOneWidget);
+
+    await tapText(tester, 'Income');
+    expect(find.text('Food & Drinks'), findsNothing);
+    await tester.enterText(amountField(), '8500000');
+    await tapText(tester, 'Salary');
+    await tapText(tester, 'Save');
+
+    expect(find.text('+Rp 8.500.000'), findsWidgets);
+    expect(find.text('Rp 8.500.000'), findsOneWidget);
+  });
+
+  testWidgetsWithDb('adds a transfer with a fee', (tester, db) async {
+    await startApp(tester, db);
+    await openNewEntry(tester);
+    await tapText(tester, 'Transfer');
+    expect(find.text('Category'), findsNothing);
+    expect(find.text('Fee (optional)'), findsOneWidget);
+
+    await tester.enterText(amountField(), '500000');
+    await tester.enterText(descriptionField(), 'ATM withdrawal');
+    await tester.enterText(find.byKey(const ValueKey('fee')), '2500');
+
+    // Starts Cash → BCA; turn it around.
+    await tester.tap(find.byKey(const ValueKey('from-account')));
+    await tester.pumpAndSettle();
+    await pickInSheet(tester, 'BCA');
+    expect(
+      find.text('Saved as a Fees expense from BCA, shown inside the transfer.'),
+      findsOneWidget,
+    );
+    // Both sides are BCA now: Save refuses.
+    await tapText(tester, 'Save');
+    expect(find.text('Pick two different accounts'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('to-account')));
+    await tester.pumpAndSettle();
+    await pickInSheet(tester, 'Cash');
+    expect(find.text('Pick two different accounts'), findsNothing);
+    await tapText(tester, 'Save');
+
+    expect(find.text('BCA → Cash'), findsOneWidget);
+    expect(find.text('+ Rp 2.500 fee'), findsOneWidget);
+    expect(find.text('Rp 2.500'), findsOneWidget); // Spent: just the fee.
+  });
+
+  testWidgetsWithDb('tapping a row edits it; it stays a transaction', (
+    tester,
+    db,
+  ) async {
+    await TransactionRepository(db).add(
+      amount: 25000,
+      accountId: await cashAccountId(db),
+      categoryId: await categoryId(db, 'Food & Drinks'),
+      occurredAt: DateTime(2026, 12, 20, 12),
+      note: 'Lunch',
+    );
+    await startApp(tester, db);
+
+    await tapText(tester, 'Lunch');
+    expect(find.text('Edit expense'), findsOneWidget);
+    expect(find.text('25.000'), findsOneWidget);
+    // Transfer is greyed out: tapping it changes nothing.
+    await tapText(tester, 'Transfer');
+    expect(find.text('Edit expense'), findsOneWidget);
+
+    await tester.enterText(amountField(), '30000');
+    await tester.tap(find.byKey(const ValueKey('account-chip')));
+    await tester.pumpAndSettle();
+    await pickInSheet(tester, 'BCA');
+    await tapText(tester, 'Save');
+
+    // The row, its day's total and the month's net.
+    expect(find.text('-Rp 30.000'), findsNWidgets(3));
+    expect(find.text('Food & Drinks · BCA'), findsOneWidget);
+  });
+
+  testWidgetsWithDb('editing a transfer keeps its fee', (tester, db) async {
+    await TransferRepository(db).add(
+      amount: 500000,
+      fee: 2500,
+      fromAccountId: await bcaAccountId(db),
+      toAccountId: await cashAccountId(db),
+      occurredAt: DateTime(2026, 12, 19, 10),
+    );
+    await startApp(tester, db);
+
+    await tapText(tester, 'BCA → Cash');
+    expect(find.text('Edit transfer'), findsOneWidget);
+    expect(find.text('2.500'), findsOneWidget);
+    await tester.enterText(amountField(), '600000');
+    await tapText(tester, 'Save');
+
+    expect(find.text('Rp 600.000'), findsOneWidget);
+    expect(find.text('+ Rp 2.500 fee'), findsOneWidget);
+  });
+
+  testWidgetsWithDb('the date chip opens a calendar', (tester, db) async {
+    await startApp(tester, db);
+    await openNewEntry(tester);
+
+    await tester.tap(find.byKey(const ValueKey('date-chip')));
+    await tester.pumpAndSettle();
+    await tapText(tester, '15');
+    await tapText(tester, 'OK');
+    expect(find.text('Tue, 15 Dec'), findsOneWidget);
+
+    await tester.enterText(amountField(), '5000');
+    await tapText(tester, 'Snacks');
+    await tapText(tester, 'Save');
+    expect(find.text('Tue, 15 Dec'), findsOneWidget); // The day header.
+  });
+
+  testWidgetsWithDb('an entry that no longer exists says so', (
+    tester,
+    db,
+  ) async {
+    await startApp(tester, db);
+    final router = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    ).read(appRouterProvider);
+
+    // `push` completes when the page closes, so don't wait for it here.
+    unawaited(
+      router.push(AppRoutes.editEntry(const EntryRef.transaction(999))),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('This entry no longer exists.'), findsOneWidget);
+  });
+}

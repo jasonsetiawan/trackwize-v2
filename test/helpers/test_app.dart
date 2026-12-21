@@ -24,7 +24,8 @@ List<Override> testOverrides(AppDatabase db) => [
 
 /// A widget test with a fresh in-memory database, passed to [body].
 ///
-/// Afterwards it removes the widgets and closes the database. Drift closes
+/// Afterwards it removes the widgets and closes the database.
+/// Text cursors don't blink (see below). Drift closes
 /// live queries on zero-length timers, and Flutter fails a test that ends
 /// with a timer still pending.
 void testWidgetsWithDb(
@@ -32,6 +33,9 @@ void testWidgetsWithDb(
   Future<void> Function(WidgetTester tester, AppDatabase db) body,
 ) {
   testWidgets(description, (tester) async {
+    // A focused field's cursor blinks forever, so `pumpAndSettle` would
+    // never see the screen settle. Tests use a steady cursor instead.
+    EditableText.debugDeterministicCursor = true;
     final db = openTestDatabase();
     await body(tester, db);
     await tester.pumpWidget(const SizedBox.shrink());
@@ -44,5 +48,6 @@ void testWidgetsWithDb(
       await tester.pump(const Duration(milliseconds: 10));
     }
     expect(closed, isTrue, reason: 'the test database did not close');
+    EditableText.debugDeterministicCursor = false;
   });
 }

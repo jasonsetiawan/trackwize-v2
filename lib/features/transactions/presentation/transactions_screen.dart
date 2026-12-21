@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:trackwize/core/formatting/dates.dart';
 import 'package:trackwize/core/formatting/money.dart';
+import 'package:trackwize/core/router/app_router.dart';
 import 'package:trackwize/core/time/clock.dart';
 import 'package:trackwize/core/time/month.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
@@ -178,7 +180,10 @@ class _DaySection extends StatelessWidget {
                         thickness: 1,
                         color: scheme.outlineVariant,
                       ),
-                    EntryTile(entry: entry),
+                    EntryTile(
+                      entry: entry,
+                      onTap: () => context.push(AppRoutes.editEntry(entry.ref)),
+                    ),
                   ],
                 ],
               ),

@@ -76,6 +76,13 @@ void main() {
       (await accounts.watchAll(includeArchived: true).first).map((a) => a.name),
       ['Cash', 'BCA', 'Old'],
     );
+    // The one-off read gives the same lists.
+    expect((await accounts.getAll()).map((a) => a.name), ['Cash', 'BCA']);
+    expect((await accounts.getAll(includeArchived: true)).map((a) => a.name), [
+      'Cash',
+      'BCA',
+      'Old',
+    ]);
     expect(await balances(), {'Cash': 0, 'BCA': 0});
     expect(await balances(includeArchived: true), {
       'Cash': 0,

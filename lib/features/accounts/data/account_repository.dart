@@ -25,13 +25,20 @@ class AccountRepository {
   // table changes, which is how screens stay up to date without polling.
 
   /// Accounts in display order. Archived ones only if [includeArchived].
-  Stream<List<Account>> watchAll({bool includeArchived = false}) {
+  Stream<List<Account>> watchAll({bool includeArchived = false}) =>
+      _all(includeArchived).watch();
+
+  /// The same list as [watchAll], read once.
+  Future<List<Account>> getAll({bool includeArchived = false}) =>
+      _all(includeArchived).get();
+
+  SimpleSelectStatement<$AccountsTable, Account> _all(bool includeArchived) {
     final query = _db.select(_db.accounts)
       ..orderBy([(a) => OrderingTerm(expression: a.sortOrder)]);
     if (!includeArchived) {
       query.where((a) => a.isArchived.equals(false));
     }
-    return query.watch();
+    return query;
   }
 
   Future<Account?> getById(int id) => (_db.select(

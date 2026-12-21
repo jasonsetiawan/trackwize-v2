@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:trackwize/features/accounts/presentation/portfolio_screen.dart';
 import 'package:trackwize/features/report/presentation/tracker_screen.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
+import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/presentation/entry_form_screen.dart';
 import 'package:trackwize/features/transactions/presentation/transactions_screen.dart';
 
@@ -15,6 +16,10 @@ abstract final class AppRoutes {
 
   /// The add form, opened over the tabs (bottom bar hidden).
   static const newEntry = '/entry/new';
+
+  /// The same form, editing a saved entry: `/entry/transaction/42`.
+  static String editEntry(EntryRef entry) =>
+      '/entry/${entry.type.name}/${entry.id}';
 }
 
 /// The app's single router. A provider, so it is created once and tests get
@@ -80,6 +85,22 @@ GoRouter createAppRouter() {
           child: EntryFormScreen(),
         ),
       ),
+      GoRoute(
+        path: '/entry/:type/:id',
+        parentNavigatorKey: rootKey,
+        // An address that doesn't name an entry goes back to the list.
+        redirect: (context, state) =>
+            _entryRef(state) == null ? AppRoutes.transactions : null,
+        pageBuilder: (context, state) => MaterialPage(
+          fullscreenDialog: true,
+          child: EntryFormScreen(editing: _entryRef(state)),
+        ),
+      ),
     ],
   );
 }
+
+// Flutter (go_router): `:type` and `:id` in a path are parameters, read from
+// `state.pathParameters`, like route captures in a web framework.
+EntryRef? _entryRef(GoRouterState state) =>
+    EntryRef.tryParse(state.pathParameters['type'], state.pathParameters['id']);
