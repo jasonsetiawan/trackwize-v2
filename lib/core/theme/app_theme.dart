@@ -178,6 +178,22 @@ abstract final class AppTheme {
         borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
       ),
     ),
+    // The app's snack bars say something went wrong (a missing field, a
+    // failed save), so they carry a hint of red, rounded like the cards.
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: scheme.errorContainer,
+      contentTextStyle: _text.bodyMedium?.copyWith(
+        fontFamily: fontFamily,
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
+        side: BorderSide(color: scheme.error.withValues(alpha: 0.4)),
+      ),
+      elevation: 0,
+    ),
     extensions: [colors],
   );
 }

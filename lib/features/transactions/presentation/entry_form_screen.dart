@@ -233,14 +233,13 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          behavior: SnackBarBehavior.floating,
           // Floats above the Save button instead of covering it.
           margin: const EdgeInsets.fromLTRB(20, 0, 20, _saveBarHeight + 8),
           duration: const Duration(seconds: 3),
           content: Row(
             spacing: 10,
             children: [
-              Icon(Icons.error_outline_rounded, color: scheme.onInverseSurface),
+              Icon(Icons.error_outline_rounded, color: scheme.error),
               Expanded(child: Text(errors.summary)),
             ],
           ),
