@@ -3,6 +3,8 @@ import 'package:trackwize/core/time/month.dart';
 
 final DateFormat _monthTitle = DateFormat('MMMM y');
 final DateFormat _weekdayDay = DateFormat('EEE, d MMM');
+final DateFormat _dayMonth = DateFormat('d MMM');
+final DateFormat _weekdayDayYear = DateFormat('EEE, d MMM y');
 
 /// `December 2026`.
 String formatMonthTitle(Month month) => _monthTitle.format(month.start);
@@ -19,4 +21,14 @@ String formatDayLabel(DateTime day, {required DateTime today}) {
   final yesterday = DateTime(today.year, today.month, today.day - 1);
   if (date == yesterday) return 'Yesterday';
   return _weekdayDay.format(date);
+}
+
+/// The form's date chip: `Today, 20 Dec`, `Yesterday, 19 Dec`, else
+/// `Fri, 18 Dec` (with the year if it isn't this year's).
+String formatDateChip(DateTime day, {required DateTime today}) {
+  final label = formatDayLabel(day, today: today);
+  if (label == 'Today' || label == 'Yesterday') {
+    return '$label, ${_dayMonth.format(day)}';
+  }
+  return day.year == today.year ? label : _weekdayDayYear.format(day);
 }

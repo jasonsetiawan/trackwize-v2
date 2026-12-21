@@ -1,0 +1,133 @@
+import 'package:flutter/foundation.dart' show immutable;
+import 'package:trackwize/core/db/enums.dart';
+
+/// The switch at the top of the form.
+enum EntryMode {
+  expense('Expense'),
+  income('Income'),
+  transfer('Transfer');
+
+  const EntryMode(this.label);
+
+  final String label;
+
+  /// The categories this mode picks from; none for a transfer.
+  CategoryKind? get categoryKind => switch (this) {
+    EntryMode.expense => CategoryKind.expense,
+    EntryMode.income => CategoryKind.income,
+    EntryMode.transfer => null,
+  };
+
+  static EntryMode of(CategoryKind kind) => switch (kind) {
+    CategoryKind.expense => EntryMode.expense,
+    CategoryKind.income => EntryMode.income,
+  };
+}
+
+/// Which table an entry lives in.
+enum EntryType { transaction, transfer }
+
+/// Points at one saved entry, e.g. to open it in the form. Also its address:
+/// `/entry/transaction/42`.
+//
+// Flutter (Dart): Riverpod's `.family` caches one provider per argument, so
+// an argument needs value equality (`==` and `hashCode`), like a key in a
+// Rust HashMap needs `Eq + Hash`.
+@immutable
+class EntryRef {
+  const EntryRef(this.type, this.id);
+
+  const EntryRef.transaction(this.id) : type = EntryType.transaction;
+  const EntryRef.transfer(this.id) : type = EntryType.transfer;
+
+  final EntryType type;
+  final int id;
+
+  /// Parses the two path segments, or returns null if they aren't valid.
+  static EntryRef? tryParse(String? type, String? id) {
+    final parsedId = int.tryParse(id ?? '');
+    final parsedType = EntryType.values.asNameMap()[type];
+    if (parsedId == null || parsedType == null) return null;
+    return EntryRef(parsedType, parsedId);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is EntryRef && other.type == type && other.id == id;
+
+  @override
+  int get hashCode => Object.hash(type, id);
+
+  @override
+  String toString() => 'EntryRef(${type.name}, $id)';
+}
+
+/// What the form starts with: blanks and sensible defaults for a new entry,
+/// or a saved entry's values for editing.
+@immutable
+class EntryValues {
+  const EntryValues({
+    required this.mode,
+    required this.occurredAt,
+    this.amount = 0,
+    this.note = '',
+    this.categoryId,
+    this.accountId,
+    this.fromAccountId,
+    this.toAccountId,
+    this.fee = 0,
+  });
+
+  final EntryMode mode;
+  final DateTime occurredAt;
+  final int amount;
+  final String note;
+  final int? categoryId;
+
+  /// The account of an expense or income.
+  final int? accountId;
+
+  /// The accounts of a transfer.
+  final int? fromAccountId;
+  final int? toAccountId;
+  final int fee;
+}
+
+/// The form's error messages, one slot per place they are shown. Null
+/// means no error there.
+@immutable
+class EntryErrors {
+  const EntryErrors({this.amount, this.category, this.accounts});
+
+  static const none = EntryErrors();
+
+  final String? amount;
+  final String? category;
+  final String? accounts;
+
+  bool get isEmpty => amount == null && category == null && accounts == null;
+}
+
+/// Checks the form before saving. The repositories check the same rules
+/// again; this gives the friendlier message next to the field.
+EntryErrors validateEntry({
+  required EntryMode mode,
+  required int amount,
+  int? categoryId,
+  int? accountId,
+  int? fromAccountId,
+  int? toAccountId,
+}) {
+  final transfer = mode == EntryMode.transfer;
+  return EntryErrors(
+    amount: amount > 0 ? null : 'Enter an amount above 0',
+    category: !transfer && categoryId == null ? 'Pick a category' : null,
+    accounts: switch (transfer) {
+      false when accountId == null => 'Pick an account',
+      true when fromAccountId == null || toAccountId == null =>
+        'Pick both accounts',
+      true when fromAccountId == toAccountId => 'Pick two different accounts',
+      _ => null,
+    },
+  );
+}

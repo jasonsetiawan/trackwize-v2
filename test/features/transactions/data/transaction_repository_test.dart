@@ -37,6 +37,21 @@ void main() {
     expect(t.source, TransactionSource.manual);
   });
 
+  test('lastUsedAccountId: the account of the latest added entry', () async {
+    expect(await repo.lastUsedAccountId(), isNull);
+    final bca = await bcaAccountId(db);
+    Future<void> addOn(int account, DateTime at) => repo.add(
+      amount: 1000,
+      accountId: account,
+      categoryId: snacks,
+      occurredAt: at,
+    );
+    await addOn(bca, DateTime(2026, 12, 20));
+    // Added later but dated earlier: "last used" is about when you added it.
+    await addOn(cash, DateTime(2026, 11, 1));
+    expect(await repo.lastUsedAccountId(), cash);
+  });
+
   test('keeps source and raw payload', () async {
     final id = await repo.add(
       amount: 50000,

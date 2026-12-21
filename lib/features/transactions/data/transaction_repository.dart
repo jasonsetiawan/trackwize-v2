@@ -37,6 +37,20 @@ class TransactionRepository {
     _db.transactions,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
 
+  /// The account of the most recently added transaction, or null if there
+  /// are none yet. The form starts on it ("remembers the last account").
+  Future<int?> lastUsedAccountId() async {
+    final latest =
+        await (_db.select(_db.transactions)
+              ..orderBy([
+                (t) => OrderingTerm.desc(t.createdAt),
+                (t) => OrderingTerm.desc(t.id),
+              ])
+              ..limit(1))
+            .getSingleOrNull();
+    return latest?.accountId;
+  }
+
   /// Whether [id] is the fee expense of a transfer. Such a transaction is
   /// changed only through its transfer (see TransferRepository).
   Future<bool> isTransferFee(int id) async {

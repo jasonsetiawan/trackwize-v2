@@ -22,6 +22,9 @@ class SelectedMonth extends Notifier<Month> {
 
   void previous() => state = state.previous;
   void next() => state = state.next;
+
+  /// Jumps to [month], e.g. to show an entry just saved in another month.
+  void show(Month month) => state = month;
 }
 
 final selectedMonthProvider = NotifierProvider<SelectedMonth, Month>(

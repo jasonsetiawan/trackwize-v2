@@ -98,6 +98,10 @@ abstract final class AppTheme {
     );
   }
 
+  /// Icons drawn on an account's own colour (its badge). The account
+  /// colours are all dark enough for white.
+  static const Color onAccount = _white;
+
   /// A category's colour as an icon colour. On dark cards the stored colour
   /// is used as it is; on white cards it is darkened so it stays visible.
   static Color categoryInk(Color color, Brightness brightness) =>
@@ -118,6 +122,12 @@ abstract final class AppTheme {
       height: 42 / 36,
       fontWeight: FontWeight.w800,
       letterSpacing: -1.08,
+    ),
+    // The amount being typed in the form.
+    displayMedium: TextStyle(
+      fontSize: 46,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -1.38,
     ),
     // Screen titles ("December 2026").
     headlineSmall: TextStyle(

@@ -80,7 +80,7 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 - [x] Theme from the Option 4 palette, light + dark, Inter bundled (`lib/core/theme/`, D22)
 - [x] Riverpod providers for the screens (month list, categories, accounts, balances)
 - [x] Transaction list screen + widget tests
-- [ ] Add/edit form (expense, income, transfer, description) + widget tests
+- [x] Add/edit form (expense, income, transfer, description) + widget tests
 - [ ] Delete with confirmation bottom sheet + test
 - [ ] Portfolio tab (balances) + widget test
 - [x] Phone: first on-device database check (`integration_test/database_on_device_test.dart`, passed on the Pixel 9 Pro)

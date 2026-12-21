@@ -84,6 +84,8 @@ void main() {
         ..previous()
         ..previous();
       expect(container.read(selectedMonthProvider), Month(2026, 11));
+      notifier.show(Month(2025, 3));
+      expect(container.read(selectedMonthProvider), Month(2025, 3));
     });
   });
 

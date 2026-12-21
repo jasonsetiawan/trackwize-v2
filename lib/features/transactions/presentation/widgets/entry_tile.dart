@@ -7,9 +7,12 @@ import 'package:trackwize/features/transactions/domain/month_entries.dart';
 
 /// One row of a day card: an expense, an income or a transfer.
 class EntryTile extends StatelessWidget {
-  const EntryTile({required this.entry, super.key});
+  const EntryTile({required this.entry, this.onTap, super.key});
 
   final Entry entry;
+
+  /// Opens the entry (to edit or delete it).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -53,63 +56,66 @@ class EntryTile extends StatelessWidget {
     // Flutter: MergeSemantics makes TalkBack read the row as one item
     // ("Lunch, Food & Drinks · Cash, -Rp 25.000") instead of three.
     return MergeSemantics(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 52),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: row.iconBackground,
-                  borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: row.iconBackground,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(row.icon, size: 20, color: row.iconColor),
                 ),
-                child: Icon(row.icon, size: 20, color: row.iconColor),
-              ),
-              const SizedBox(width: 12),
-              // Flutter: Expanded gives the text whatever width the icon and
-              // amount leave, so a long description is cut with "…" rather
-              // than pushing the amount off screen.
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                const SizedBox(width: 12),
+                // Flutter: Expanded gives the text whatever width the icon and
+                // amount leave, so a long description is cut with "…" rather
+                // than pushing the amount off screen.
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        row.title,
+                        style: text.titleSmall,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        row.subtitle,
+                        style: muted,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      row.title,
-                      style: text.titleSmall,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      row.amount,
+                      style: text.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        color: row.amountColor,
+                      ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      row.subtitle,
-                      style: muted,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
+                    if (row.fee case final fee?) ...[
+                      const SizedBox(height: 2),
+                      Text(fee, style: muted),
+                    ],
                   ],
                 ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    row.amount,
-                    style: text.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: row.amountColor,
-                    ),
-                  ),
-                  if (row.fee case final fee?) ...[
-                    const SizedBox(height: 2),
-                    Text(fee, style: muted),
-                  ],
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
