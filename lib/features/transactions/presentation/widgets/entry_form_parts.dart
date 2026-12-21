@@ -23,19 +23,33 @@ class FieldLabel extends StatelessWidget {
   );
 }
 
-/// A red message under a field.
+/// A red message with a warning icon, under a field.
 class FieldError extends StatelessWidget {
   const FieldError(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-      color: Theme.of(context).colorScheme.error,
-    ),
-  );
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.error;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Icon(Icons.error_outline_rounded, size: 18, color: color),
+        Flexible(
+          child: Text(
+            text,
+            style: Theme.of(context).textTheme.labelMedium?.copyWith(
+              color: color,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The Expense / Income / Transfer switch. Modes not in [enabled] are

@@ -18,6 +18,9 @@ import 'package:trackwize/features/transactions/presentation/widgets/delete_shee
 import 'package:trackwize/features/transactions/presentation/widgets/entry_form_parts.dart';
 import 'package:trackwize/features/transfers/data/transfer_repository.dart';
 
+/// The Save button's area at the bottom: padding 12 + button 58 + 24.
+const _saveBarHeight = 94.0;
+
 /// Add an expense, income or transfer, or edit one ([editing]).
 ///
 /// Loads the starting values, then shows the form.
@@ -74,6 +77,17 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
   late int? _toAccountId = widget.initial.toAccountId;
   late DateTime _occurredAt = widget.initial.occurredAt;
 
+  // Flutter: a FocusNode lets code move the keyboard focus, like
+  // `element.focus()` on the web. Owned here, so disposed here.
+  final _amountFocus = FocusNode();
+
+  // Flutter: a GlobalKey names one widget on screen, so code can find
+  // where it is (here, to scroll it into view). Use them sparingly; most
+  // widgets never need one.
+  final _amountKey = GlobalKey();
+  final _categoryKey = GlobalKey();
+  final _accountsKey = GlobalKey();
+
   EntryErrors _errors = EntryErrors.none;
 
   /// After the first Save, errors update as you fix them.
@@ -94,6 +108,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
   @override
   void dispose() {
     _amount.dispose();
+    _amountFocus.dispose();
     _note.dispose();
     _fee.dispose();
     super.dispose();
@@ -183,7 +198,12 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
       _triedToSave = true;
       _errors = errors;
     });
-    if (!errors.isEmpty || _saving) return;
+    if (!errors.isEmpty) {
+      _showProblems(errors);
+      _showFirstProblem(errors);
+      return;
+    }
+    if (_saving) return;
 
     setState(() => _saving = true);
     try {
@@ -202,6 +222,72 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
     // Show the month the entry landed in, then close the form.
     ref.read(selectedMonthProvider.notifier).show(Month.of(_occurredAt));
     context.pop();
+  }
+
+  /// Pops up a message above the Save button naming what's missing.
+  void _showProblems(EntryErrors errors) {
+    final scheme = Theme.of(context).colorScheme;
+    // Flutter: ScaffoldMessenger shows snack bars for the screen. Hiding the
+    // current one first means tapping Save twice doesn't queue a second.
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          // Floats above the Save button instead of covering it.
+          margin: const EdgeInsets.fromLTRB(20, 0, 20, _saveBarHeight + 8),
+          duration: const Duration(seconds: 3),
+          content: Row(
+            spacing: 10,
+            children: [
+              Icon(Icons.error_outline_rounded, color: scheme.onInverseSurface),
+              Expanded(child: Text(errors.summary)),
+            ],
+          ),
+        ),
+      );
+  }
+
+  /// Scrolls to the first section with a problem, top to bottom. A missing
+  /// amount also gets the keyboard; otherwise the keyboard closes, so it
+  /// doesn't cover the section.
+  void _showFirstProblem(EntryErrors errors) {
+    final GlobalKey target;
+    if (errors.amount != null) {
+      _amountFocus.requestFocus();
+      target = _amountKey;
+    } else {
+      FocusScope.of(context).unfocus();
+      target = errors.category != null ? _categoryKey : _accountsKey;
+    }
+    // Flutter: the error messages appear on the next frame, so wait for it
+    // before measuring where the section is.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final section = target.currentContext;
+      if (section == null || !section.mounted) return;
+      if (_fullyVisible(section)) return;
+      // Flutter: ensureVisible scrolls the nearest scroll view just enough
+      // to show the widget; alignment 0.1 puts it near the top.
+      Scrollable.ensureVisible(
+        section,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeOutCubic,
+        alignment: 0.1,
+        alignmentPolicy: ScrollPositionAlignmentPolicy.explicit,
+      );
+    });
+  }
+
+  /// Whether [section] is already wholly inside its scroll view.
+  static bool _fullyVisible(BuildContext section) {
+    // Flutter: a RenderBox is the laid-out box behind a widget, with its
+    // size and position. `localToGlobal` with an ancestor gives the
+    // section's offset inside the scroll view's box.
+    final box = section.findRenderObject()! as RenderBox;
+    final viewport =
+        Scrollable.of(section).context.findRenderObject()! as RenderBox;
+    final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+    return top >= 0 && top + box.size.height <= viewport.size.height;
   }
 
   Future<void> _write(int amount) async {
@@ -338,13 +424,16 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
                       onChanged: _setMode,
                     ),
                     _AmountField(
+                      key: _amountKey,
                       controller: _amount,
+                      focusNode: _amountFocus,
                       autofocus: _isNew,
                       error: _errors.amount,
                     ),
                     _DescriptionField(controller: _note),
                     if (transfer) ...[
                       _TransferAccounts(
+                        key: _accountsKey,
                         from: account(_fromAccountId),
                         to: account(_toAccountId),
                         error: _errors.accounts,
@@ -365,12 +454,16 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
                       ),
                     ] else
                       _CategoryPicker(
+                        key: _categoryKey,
                         kind: _mode.categoryKind!,
                         selectedId: _categoryId,
                         error: _errors.category,
                         onSelected: (id) => _change(() => _categoryId = id),
                       ),
                     Column(
+                      // Scrolled to when an expense or income has no
+                      // account (a transfer's cards have this key instead).
+                      key: transfer ? null : _accountsKey,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 10,
                       children: [
@@ -489,11 +582,14 @@ class _TopBar extends StatelessWidget {
 class _AmountField extends StatelessWidget {
   const _AmountField({
     required this.controller,
+    super.key,
+    required this.focusNode,
     required this.autofocus,
     required this.error,
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final bool autofocus;
   final String? error;
 
@@ -527,6 +623,7 @@ class _AmountField extends StatelessWidget {
                 child: TextField(
                   key: const ValueKey('amount'),
                   controller: controller,
+                  focusNode: focusNode,
                   autofocus: autofocus,
                   keyboardType: TextInputType.number,
                   inputFormatters: [AmountInputFormatter()],
@@ -613,6 +710,7 @@ class _DescriptionField extends StatelessWidget {
 class _CategoryPicker extends ConsumerWidget {
   const _CategoryPicker({
     required this.kind,
+    super.key,
     required this.selectedId,
     required this.error,
     required this.onSelected,
@@ -645,6 +743,7 @@ class _CategoryPicker extends ConsumerWidget {
 class _TransferAccounts extends StatelessWidget {
   const _TransferAccounts({
     required this.from,
+    super.key,
     required this.to,
     required this.error,
     required this.onPickFrom,
