@@ -29,6 +29,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Data for the M3 screens: the selected month (steps back and forward), that month's entries grouped by day with day totals, the month summary, accounts, categories by kind and balances. A transfer's fee shows inside the transfer row instead of as a separate expense.
 - Transactions screen: month switcher, a card with the month's net, income and spending, and the month's entries in day cards whose headers (Today, Yesterday, Fri, 18 Dec, with the day's total) stick while scrolling. Transfers show their fee inside the row. An empty month says so.
 - Add / edit form: Expense, Income or Transfer; a large amount that groups thousands as you type (`25.000`); an optional description; a category grid; account and date chips. It starts on the last account used. Transfers pick From and To accounts and an optional fee. Missing fields are named under them. Tapping a row in the list opens it for editing, and after saving, the list shows the month of the entry.
+- Delete: the edit form has a trash button that asks first, in a bottom sheet that says what goes ("Lunch, Rp 25.000 from Cash on 20 Dec. This can't be undone."). Deleting a transfer deletes its fee too.
 
 ### Changed
 

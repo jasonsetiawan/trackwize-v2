@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:trackwize/core/db/enums.dart';
+import 'package:trackwize/core/formatting/dates.dart';
+import 'package:trackwize/core/formatting/money.dart';
 
 /// The switch at the top of the form.
 enum EntryMode {
@@ -129,5 +131,44 @@ EntryErrors validateEntry({
       true when fromAccountId == toAccountId => 'Pick two different accounts',
       _ => null,
     },
+  );
+}
+
+/// What the delete sheet says about a saved entry, e.g. "Delete this
+/// expense?" and "Lunch, Rp 25.000 from Cash on 20 Dec. This can't be
+/// undone."
+({String title, String body}) deleteSummary({
+  required EntryMode mode,
+  required int amount,
+  required String note,
+  required DateTime occurredAt,
+  required DateTime today,
+  String? categoryName,
+  String? accountName,
+  String? fromName,
+  String? toName,
+  int fee = 0,
+}) {
+  final money = formatRupiah(amount);
+  final on = formatShortDate(occurredAt, today: today);
+  const undo = "This can't be undone.";
+  final title = 'Delete this ${mode.label.toLowerCase()}?';
+
+  if (mode == EntryMode.transfer) {
+    final what = note.isEmpty ? '' : '$note, ';
+    final feeNote = fee > 0
+        ? ' Its ${formatRupiah(fee)} fee is deleted too.'
+        : '';
+    return (
+      title: title,
+      body: '$what$money from $fromName to $toName on $on.$feeNote $undo',
+    );
+  }
+
+  final what = note.isEmpty ? categoryName : note;
+  final direction = mode == EntryMode.income ? 'into' : 'from';
+  return (
+    title: title,
+    body: '$what, $money $direction $accountName on $on. $undo',
   );
 }

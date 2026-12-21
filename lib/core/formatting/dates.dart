@@ -4,6 +4,7 @@ import 'package:trackwize/core/time/month.dart';
 final DateFormat _monthTitle = DateFormat('MMMM y');
 final DateFormat _weekdayDay = DateFormat('EEE, d MMM');
 final DateFormat _dayMonth = DateFormat('d MMM');
+final DateFormat _dayMonthYear = DateFormat('d MMM y');
 final DateFormat _weekdayDayYear = DateFormat('EEE, d MMM y');
 
 /// `December 2026`.
@@ -32,3 +33,8 @@ String formatDateChip(DateTime day, {required DateTime today}) {
   }
   return day.year == today.year ? label : _weekdayDayYear.format(day);
 }
+
+/// A date inside a sentence: `20 Dec`, with the year if it isn't this
+/// year's (`20 Dec 2025`).
+String formatShortDate(DateTime day, {required DateTime today}) =>
+    (day.year == today.year ? _dayMonth : _dayMonthYear).format(day);

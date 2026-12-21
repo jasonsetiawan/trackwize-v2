@@ -14,6 +14,7 @@ import 'package:trackwize/features/transactions/data/transaction_repository.dart
 import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/presentation/entry_form_providers.dart';
 import 'package:trackwize/features/transactions/presentation/transaction_providers.dart';
+import 'package:trackwize/features/transactions/presentation/widgets/delete_sheet.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/entry_form_parts.dart';
 import 'package:trackwize/features/transfers/data/transfer_repository.dart';
 
@@ -252,11 +253,65 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
     }
   }
 
+  /// Asks, then deletes the saved entry and closes the form.
+  Future<void> _delete() async {
+    final editing = widget.editing!;
+    final saved = widget.initial;
+    // The sheet describes the entry as saved, not as edited so far.
+    final accounts = ref.read(allAccountsProvider).value ?? const [];
+    final categories = ref.read(allCategoriesProvider).value ?? const [];
+    String? accountName(int? id) =>
+        accounts.where((a) => a.id == id).firstOrNull?.name;
+    final summary = deleteSummary(
+      mode: saved.mode,
+      amount: saved.amount,
+      note: saved.note,
+      occurredAt: saved.occurredAt,
+      today: ref.read(clockProvider)(),
+      categoryName: categories
+          .where((c) => c.id == saved.categoryId)
+          .firstOrNull
+          ?.name,
+      accountName: accountName(saved.accountId),
+      fromName: accountName(saved.fromAccountId),
+      toName: accountName(saved.toAccountId),
+      fee: saved.fee,
+    );
+
+    final confirmed = await showDeleteSheet(
+      context,
+      title: summary.title,
+      body: summary.body,
+    );
+    if (!confirmed || !mounted) return;
+
+    try {
+      switch (editing.type) {
+        case EntryType.transaction:
+          await ref.read(transactionRepositoryProvider).delete(editing.id);
+        case EntryType.transfer:
+          // Deletes the transfer's fee expense with it (D16).
+          await ref.read(transferRepositoryProvider).delete(editing.id);
+      }
+    } on ValidationException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
+    if (!mounted) return;
+    context.pop();
+  }
+
   @override
   Widget build(BuildContext context) {
     // Flutter (Riverpod 3): a stream provider only runs while something
     // watches it, so the picker's list is watched here, ready for a tap.
-    ref.watch(activeAccountsProvider);
+    ref
+      ..watch(activeAccountsProvider)
+      // Names for the delete sheet.
+      ..watch(allCategoriesProvider);
     // All accounts, archived too, to name the ones an old entry used.
     final accounts = ref.watch(allAccountsProvider).value ?? const [];
     Account? account(int? id) => accounts.where((a) => a.id == id).firstOrNull;
@@ -269,7 +324,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
       body: SafeArea(
         child: Column(
           children: [
-            _TopBar(title: heading),
+            _TopBar(title: heading, onDelete: _isNew ? null : _delete),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
@@ -378,9 +433,12 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
 
 /// Close (×) on the left, the title in the middle.
 class _TopBar extends StatelessWidget {
-  const _TopBar({required this.title});
+  const _TopBar({required this.title, this.onDelete});
 
   final String title;
+
+  /// Shows a red trash button on the right (editing only).
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -407,8 +465,20 @@ class _TopBar extends StatelessWidget {
               style: Theme.of(context).textTheme.titleLarge,
             ),
           ),
-          // Balances the close button, so the title stays centred.
-          const SizedBox(width: 48),
+          if (onDelete case final onDelete?)
+            IconButton(
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
+                foregroundColor: Theme.of(context).colorScheme.error,
+                fixedSize: const Size.square(44),
+              ),
+              tooltip: 'Delete',
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline_rounded),
+            )
+          else
+            // Balances the close button, so the title stays centred.
+            const SizedBox(width: 48),
         ],
       ),
     );

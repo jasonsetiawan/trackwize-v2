@@ -48,6 +48,13 @@ abstract final class AppTheme {
       onSecondary: AppPalette.ink,
       error: AppPalette.moneyOutOnDark,
       onError: AppPalette.ink,
+      // The tinted tile behind the trash icon on the delete sheet.
+      errorContainer: _mix(
+        AppPalette.graphite,
+        AppPalette.moneyOutOnDark,
+        0.18,
+      ),
+      onErrorContainer: AppPalette.moneyOutOnDark,
       surface: AppPalette.ink,
       onSurface: AppPalette.paper,
       // Secondary text. The grey is lightened a little so it stays readable
@@ -65,7 +72,8 @@ abstract final class AppTheme {
       outline: _mix(AppPalette.graphite, AppPalette.paper, 0.3),
       outlineVariant: _mix(AppPalette.graphite, AppPalette.paper, 0.12),
     );
-    return _build(scheme, _shared);
+    // Sheets are card-coloured on the black background.
+    return _build(scheme, _shared, sheet: scheme.surfaceContainer);
   }
 
   static ThemeData light() {
@@ -78,6 +86,8 @@ abstract final class AppTheme {
       onSecondary: _white,
       error: AppPalette.moneyOutOnLight,
       onError: _white,
+      errorContainer: _mix(_white, AppPalette.moneyOutOnLight, 0.1),
+      onErrorContainer: AppPalette.moneyOutOnLight,
       surface: background,
       onSurface: AppPalette.ink,
       onSurfaceVariant: _mix(AppPalette.stone, AppPalette.ink, 0.4),
@@ -95,6 +105,9 @@ abstract final class AppTheme {
         moneyIn: AppPalette.moneyInOnLight,
         moneyOut: AppPalette.moneyOutOnLight,
       ),
+      // Sheets take the warm background, so the white cards on them stand
+      // out.
+      sheet: scheme.surface,
     );
   }
 
@@ -147,11 +160,24 @@ abstract final class AppTheme {
     labelMedium: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
   );
 
-  static ThemeData _build(ColorScheme scheme, AppColors colors) => ThemeData(
+  static ThemeData _build(
+    ColorScheme scheme,
+    AppColors colors, {
+    required Color sheet,
+  }) => ThemeData(
     colorScheme: scheme,
     fontFamily: fontFamily,
     textTheme: _text,
     scaffoldBackgroundColor: scheme.surface,
+    // Flutter: component themes set the defaults for one kind of widget
+    // app-wide, here every bottom sheet (account picker, delete).
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: sheet,
+      dragHandleColor: scheme.outlineVariant,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+    ),
     extensions: [colors],
   );
 }

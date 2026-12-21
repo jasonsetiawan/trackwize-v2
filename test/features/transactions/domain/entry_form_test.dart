@@ -76,4 +76,62 @@ void main() {
     expect(EntryMode.transfer.categoryKind, isNull);
     expect(EntryMode.of(CategoryKind.income), EntryMode.income);
   });
+
+  group('deleteSummary', () {
+    final today = DateTime(2026, 12, 20, 9);
+
+    test('an expense names itself, its amount, account and date', () {
+      final s = deleteSummary(
+        mode: EntryMode.expense,
+        amount: 25000,
+        note: 'Lunch at Warteg Bahari',
+        occurredAt: DateTime(2026, 12, 20, 12),
+        today: today,
+        categoryName: 'Food & Drinks',
+        accountName: 'Cash',
+      );
+      expect(s.title, 'Delete this expense?');
+      expect(
+        s.body,
+        'Lunch at Warteg Bahari, Rp 25.000 from Cash on 20 Dec. '
+        "This can't be undone.",
+      );
+    });
+
+    test('income without a description uses its category, "into"', () {
+      final s = deleteSummary(
+        mode: EntryMode.income,
+        amount: 8500000,
+        note: '',
+        occurredAt: DateTime(2025, 12, 1),
+        today: today,
+        categoryName: 'Salary',
+        accountName: 'BCA',
+      );
+      expect(s.title, 'Delete this income?');
+      expect(
+        s.body,
+        "Salary, Rp 8.500.000 into BCA on 1 Dec 2025. This can't be undone.",
+      );
+    });
+
+    test('a transfer mentions its fee going too', () {
+      final s = deleteSummary(
+        mode: EntryMode.transfer,
+        amount: 500000,
+        note: 'ATM withdrawal',
+        occurredAt: DateTime(2026, 12, 19),
+        today: today,
+        fromName: 'BCA',
+        toName: 'Cash',
+        fee: 2500,
+      );
+      expect(s.title, 'Delete this transfer?');
+      expect(
+        s.body,
+        'ATM withdrawal, Rp 500.000 from BCA to Cash on 19 Dec. '
+        "Its Rp 2.500 fee is deleted too. This can't be undone.",
+      );
+    });
+  });
 }
