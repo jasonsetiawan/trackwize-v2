@@ -55,4 +55,10 @@ void main() {
       );
     },
   );
+
+  test('short date: the year only when it is not this year', () {
+    final today = DateTime(2026, 12, 20);
+    expect(formatShortDate(DateTime(2026, 12, 1), today: today), '1 Dec');
+    expect(formatShortDate(DateTime(2025, 12, 1), today: today), '1 Dec 2025');
+  });
 }

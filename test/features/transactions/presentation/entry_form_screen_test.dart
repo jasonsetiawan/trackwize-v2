@@ -230,4 +230,78 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('This entry no longer exists.'), findsOneWidget);
   });
+
+  group('delete', () {
+    Finder trash() => find.byTooltip('Delete');
+
+    testWidgetsWithDb('a new entry has nothing to delete', (tester, db) async {
+      await startApp(tester, db);
+      await openNewEntry(tester);
+      expect(trash(), findsNothing);
+    });
+
+    testWidgetsWithDb('asks first; Cancel keeps the entry, Delete removes it', (
+      tester,
+      db,
+    ) async {
+      await TransactionRepository(db).add(
+        amount: 25000,
+        accountId: await cashAccountId(db),
+        categoryId: await categoryId(db, 'Food & Drinks'),
+        occurredAt: DateTime(2026, 12, 20, 12),
+        note: 'Lunch',
+      );
+      await startApp(tester, db);
+      await tapText(tester, 'Lunch');
+
+      await tester.tap(trash());
+      await tester.pumpAndSettle();
+      expect(find.text('Delete this expense?'), findsOneWidget);
+      expect(
+        find.text(
+          "Lunch, Rp 25.000 from Cash on 20 Dec. This can't be undone.",
+        ),
+        findsOneWidget,
+      );
+      await tapText(tester, 'Cancel');
+      expect(find.text('Delete this expense?'), findsNothing);
+      expect(find.text('Edit expense'), findsOneWidget);
+
+      await tester.tap(trash());
+      await tester.pumpAndSettle();
+      // The sheet's red button (the trash button is an icon, not text).
+      await tapText(tester, 'Delete');
+
+      expect(find.byType(EntryFormScreen), findsNothing);
+      expect(find.text('Lunch'), findsNothing);
+      expect(find.text('A fresh month'), findsOneWidget);
+    });
+
+    testWidgetsWithDb('deleting a transfer removes its fee too', (
+      tester,
+      db,
+    ) async {
+      await TransferRepository(db).add(
+        amount: 500000,
+        fee: 2500,
+        fromAccountId: await bcaAccountId(db),
+        toAccountId: await cashAccountId(db),
+        occurredAt: DateTime(2026, 12, 19, 10),
+      );
+      await startApp(tester, db);
+      await tapText(tester, 'BCA → Cash');
+
+      await tester.tap(trash());
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Its Rp 2.500 fee is deleted too.'),
+        findsOneWidget,
+      );
+      await tapText(tester, 'Delete');
+
+      expect(find.text('A fresh month'), findsOneWidget);
+      // Spent is back to zero: the fee expense went with the transfer.
+      expect(find.text('Rp 0'), findsNWidgets(3));
+    });
+  });
 }

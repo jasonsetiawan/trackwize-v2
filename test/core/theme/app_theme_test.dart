@@ -54,6 +54,17 @@ void main() {
         ('header income marker', colors.headerMoneyIn, colors.header),
         ('header expense marker', colors.headerMoneyOut, colors.header),
         ('active tab label', colors.onNavActive, colors.navActive),
+        ('delete button label', scheme.onError, scheme.error),
+        (
+          'trash icon on its tinted tile',
+          scheme.onErrorContainer,
+          scheme.errorContainer,
+        ),
+        (
+          'text on sheets',
+          scheme.onSurface,
+          theme.bottomSheetTheme.backgroundColor!,
+        ),
       ];
       for (final (what, text, background) in pairs) {
         test('$what is readable (contrast ≥ 4.5)', () {
