@@ -60,6 +60,13 @@ void main() {
           scheme.onErrorContainer,
           scheme.errorContainer,
         ),
+        // The snack bars carry a hint of red.
+        (
+          'snack bar text',
+          scheme.onSurface,
+          theme.snackBarTheme.backgroundColor!,
+        ),
+        ('snack bar icon', scheme.error, theme.snackBarTheme.backgroundColor!),
         (
           'text on sheets',
           scheme.onSurface,
