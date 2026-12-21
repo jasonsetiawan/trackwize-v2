@@ -43,6 +43,10 @@ void main() {
   Finder amountField() => find.byKey(const ValueKey('amount'));
   Finder descriptionField() => find.byKey(const ValueKey('description'));
 
+  /// [finder], but only inside the form, not in a pop-up message.
+  Finder inForm(Finder finder) =>
+      find.descendant(of: find.byType(SingleChildScrollView), matching: finder);
+
   /// Picks [name] in the account sheet that is open.
   Future<void> pickInSheet(WidgetTester tester, String name) async {
     await tester.tap(
@@ -98,6 +102,97 @@ void main() {
     expect(find.text('-Rp 18.000'), findsNWidgets(3));
   });
 
+  ScrollableState formScroll(WidgetTester tester) =>
+      tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(EntryFormScreen),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+
+  bool amountHasFocus(WidgetTester tester) =>
+      tester.widget<TextField>(amountField()).focusNode!.hasFocus;
+
+  testWidgetsWithDb(
+    'Save with problems says what is missing and focuses Amount',
+    (tester, db) async {
+      await startApp(tester, db);
+      await openNewEntry(tester);
+      // Move the focus away first, to see Save bring it back.
+      await tester.tap(descriptionField());
+      await tester.pump();
+      expect(amountHasFocus(tester), isFalse);
+
+      await tester.tap(find.text('Save'));
+      await tester.pump();
+      expect(amountHasFocus(tester), isTrue);
+      // The messages under the fields, with their icons.
+      expect(find.text('Enter an amount above 0'), findsOneWidget);
+      expect(
+        inForm(find.byIcon(Icons.error_outline_rounded)),
+        findsNWidgets(2),
+      );
+
+      // A message pops up above Save, naming both.
+      await tester.pump(const Duration(milliseconds: 400));
+      final snack = find.text('Enter an amount above 0 and pick a category');
+      expect(snack, findsOneWidget);
+      expect(
+        tester.getRect(snack).bottom,
+        lessThan(tester.getRect(find.text('Save')).top),
+      );
+      // Amount was already in view, so the form didn't scroll.
+      expect(formScroll(tester).position.pixels, 0);
+
+      // Saving again shows it again, without queueing a second one.
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(snack, findsOneWidget);
+      // It goes by itself after a few seconds.
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(snack, findsNothing);
+    },
+  );
+
+  testWidgetsWithDb(
+    'a missing category closes the keyboard and shows the grid',
+    (tester, db) async {
+      // A short screen, so the grid starts below the fold.
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = const Size(412, 700);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: testOverrides(db),
+          child: const TrackwizeApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openNewEntry(tester);
+
+      await tester.enterText(amountField(), '18000');
+      await tester.pump();
+      expect(amountHasFocus(tester), isTrue);
+      await tapText(tester, 'Save');
+
+      expect(amountHasFocus(tester), isFalse);
+      expect(find.text('Enter an amount above 0'), findsNothing);
+      expect(formScroll(tester).position.pixels, greaterThan(0));
+      // The message under the grid has been scrolled into view, above
+      // the Save button.
+      final message = tester.getRect(inForm(find.text('Pick a category')));
+      expect(message.top, greaterThanOrEqualTo(0));
+      expect(
+        message.bottom,
+        lessThanOrEqualTo(tester.getRect(find.text('Save')).top),
+      );
+    },
+  );
+
   testWidgetsWithDb('income uses the income categories', (tester, db) async {
     await startApp(tester, db);
     await openNewEntry(tester);
@@ -134,12 +229,12 @@ void main() {
     );
     // Both sides are BCA now: Save refuses.
     await tapText(tester, 'Save');
-    expect(find.text('Pick two different accounts'), findsOneWidget);
+    expect(inForm(find.text('Pick two different accounts')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey('to-account')));
     await tester.pumpAndSettle();
     await pickInSheet(tester, 'Cash');
-    expect(find.text('Pick two different accounts'), findsNothing);
+    expect(inForm(find.text('Pick two different accounts')), findsNothing);
     await tapText(tester, 'Save');
 
     expect(find.text('BCA → Cash'), findsOneWidget);

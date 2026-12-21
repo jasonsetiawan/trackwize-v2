@@ -55,6 +55,40 @@ void main() {
     });
   });
 
+  group('EntryErrors.summary', () {
+    test('one problem is its own message', () {
+      expect(
+        const EntryErrors(category: 'Pick a category').summary,
+        'Pick a category',
+      );
+    });
+
+    test('two are joined with "and", top to bottom', () {
+      expect(
+        const EntryErrors(
+          category: 'Pick a category',
+          amount: 'Enter an amount above 0',
+        ).summary,
+        'Enter an amount above 0 and pick a category',
+      );
+    });
+
+    test('three are listed with commas', () {
+      expect(
+        const EntryErrors(
+          amount: 'Enter an amount above 0',
+          category: 'Pick a category',
+          accounts: 'Pick an account',
+        ).summary,
+        'Enter an amount above 0, pick a category and pick an account',
+      );
+    });
+
+    test('no problems give an empty sentence', () {
+      expect(EntryErrors.none.summary, '');
+    });
+  });
+
   group('EntryRef', () {
     test('parses its own address', () {
       expect(

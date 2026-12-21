@@ -108,6 +108,25 @@ class EntryErrors {
   final String? accounts;
 
   bool get isEmpty => amount == null && category == null && accounts == null;
+
+  /// All the problems as one sentence, top to bottom, for the message that
+  /// pops up on Save: "Enter an amount above 0 and pick a category".
+  String get summary {
+    // Dart: `?x` in a list literal adds x only when it isn't null, like
+    // Python's `[x for x in (a, b, c) if x is not None]`.
+    final parts = [?amount, ?category, ?accounts];
+    final rest = [
+      for (final part in parts.skip(1))
+        part[0].toLowerCase() + part.substring(1),
+    ];
+    return switch (rest) {
+      [] => parts.firstOrNull ?? '',
+      [final only] => '${parts.first} and $only',
+      _ =>
+        '${parts.first}, ${rest.take(rest.length - 1).join(', ')} '
+            'and ${rest.last}',
+    };
+  }
 }
 
 /// Checks the form before saving. The repositories check the same rules
