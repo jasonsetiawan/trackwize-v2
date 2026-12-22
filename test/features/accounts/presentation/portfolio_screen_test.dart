@@ -74,12 +74,21 @@ void main() {
     expect(find.text('Rp 5.697.500'), findsOneWidget);
     expect(find.text('Rp 257.000'), findsOneWidget);
     expect(find.text('Rp 5.954.500'), findsOneWidget);
-    expect(find.text('BCA 96%'), findsOneWidget);
-    expect(find.text('Cash 4%'), findsOneWidget);
-    expect(
-      find.bySemanticsLabel('Share of the total: BCA 96%, Cash 4%'),
-      findsOneWidget,
-    );
+    // The legend: each account's name, then its percent.
+    expect(find.text('BCA'), findsOneWidget);
+    expect(find.text('96%'), findsOneWidget);
+    expect(find.text('Cash'), findsOneWidget);
+    expect(find.text('4%'), findsOneWidget);
+    final bar = find.bySemanticsLabel('Share of the total: BCA 96%, Cash 4%');
+    expect(bar, findsOneWidget);
+    // The slices are really drawn: full bar height, widths in proportion.
+    final slices = find.descendant(of: bar, matching: find.byType(ColoredBox));
+    expect(slices, findsNWidgets(2));
+    final bcaSlice = tester.getSize(slices.at(0));
+    final cashSlice = tester.getSize(slices.at(1));
+    expect(bcaSlice.height, 12);
+    expect(cashSlice.height, 12);
+    expect(bcaSlice.width / cashSlice.width, closeTo(957 / 43, 0.5));
 
     // A new entry updates the tab without leaving it.
     await transactions.add(
