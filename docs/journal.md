@@ -4,6 +4,35 @@ Where the project stands, newest entry first. **Updated only when Jason asks** (
 
 ---
 
+## 2026-12-22: Session 4, M4 monthly report merged; ready for M5
+
+**Where we are:** M4 (PR #7) is merged into `develop` (5 commits), and its branch is deleted. CI on `develop` is green. No phase branch is open: next is M5 (accounts, categories, budgets, the credit account type and the negative balance fix), which starts with `start-phase`. The roadmap's **Current phase** line still says M4 is in review; M5's first commit fixes it.
+
+**Done:**
+- M4 plan and mockups (canvas page "M4 Tracker · Monochrome", https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy#page-m4), approved after the owner's changes: only the top 5 categories with an expandable "N more" row, daily bars true to scale with no clipping, white bars (black in light mode).
+- Tracker tab: shared month switcher and summary card, a category donut with the top 5 and "N more", a daily spending bar chart (tap a bar for the day; future days dashed), and a comparison with last month (top 3 ups and downs, Show all).
+- A month in progress is compared with the same days of last month (`ComparisonWindow`; the repository's `watchChanges` replaces `watchChangesFromPreviousMonth`).
+- Refactor: percent rounding shared as `wholePercents`/`formatPercent` in `lib/core/formatting/percent.dart`; the month bar is now the public `MonthBar` widget. The unused `ComingSoon` widget is deleted. `fl_chart` 1.3.2 added.
+- 227 tests. Smoke-tested on the Pixel 9 Pro with real data.
+- Bug found by the owner in M3: a non-credit account's balance can go below Rp 0. Planned for M5, not fixed yet.
+
+**Decisions:**
+- D27: the Tracker design (donut + top 5 list, bars per day, white/black bars).
+- D28: a month in progress is compared with the same days of last month; red means spent more.
+- Negative balance rule (in the roadmap's M5 row): only a credit account may go below Rp 0. Saving a transaction that would make another account negative is blocked. Deleting one is allowed, but the delete sheet warns first (for example "Cash would go to −Rp 25.000").
+
+**Next steps:**
+1. Start M5 with `start-phase`. This journal entry is uncommitted on `develop` and goes into M5's first commit. Consider splitting M5 in two (for example accounts + credit type + balance fix, then categories + budgets), since it's about twice M3's size.
+2. Write the M5 plan with open questions, then mockups for the owner to approve before any code.
+3. Technical notes: `AccountType` is stored by name, so adding `credit` needs no migration (it does need a default icon and colour). Budgets need a new table: schema v3 with a hand-written migration and a frozen v2 schema test (D20). Opening balances and account icon/colour already exist.
+
+**Open questions:**
+- M5 design questions (to be written by `start-phase`), including whether to split M5.
+- Whether to replace the owner's name with "the owner" in older docs, `CLAUDE.md`, skills and older journal entries (from session 2, still open).
+- Final package ID (D13), due in M1.
+
+---
+
 ## 2026-12-22: Session 3, M3 transactions UI merged; ready for M4
 
 **Where we are:** M3 (PR #6) is merged into `develop` (rebase-merged, 21 commits), and its branch is deleted. Dependabot PRs #2–#4 (CI action bumps) are merged too, and CI on `develop` is green with all of them. No phase branch is open: next is M4 (monthly report), which starts with `start-phase`.
