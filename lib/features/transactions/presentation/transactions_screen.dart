@@ -5,15 +5,23 @@ import 'package:trackwize/core/formatting/dates.dart';
 import 'package:trackwize/core/formatting/money.dart';
 import 'package:trackwize/core/router/app_router.dart';
 import 'package:trackwize/core/time/clock.dart';
+import 'package:trackwize/core/errors/validation_exception.dart';
 import 'package:trackwize/core/time/month.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
+import 'package:trackwize/features/transactions/data/entry_deleter.dart';
+import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/domain/month_entries.dart';
 import 'package:trackwize/features/transactions/presentation/transaction_providers.dart';
+import 'package:trackwize/features/transactions/presentation/widgets/delete_sheet.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/entry_tile.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/month_summary_card.dart';
 
 /// The Transactions tab: a month switcher, the month's summary card, and
 /// the month's entries grouped by day, newest first.
+///
+/// Long-pressing a row starts selecting: the month bar becomes "2
+/// selected" with ✕ and a red trash button, and taps pick rows instead of
+/// opening them.
 //
 // Flutter (Riverpod): a ConsumerWidget is a StatelessWidget whose `build`
 // also gets a `WidgetRef`. `ref.watch(provider)` reads a value and rebuilds
@@ -27,47 +35,169 @@ class TransactionsScreen extends ConsumerWidget {
     final month = ref.watch(selectedMonthProvider);
     final days = ref.watch(monthDaysProvider(month));
     final today = ref.watch(clockProvider)();
+    final selection = ref.watch(entrySelectionProvider);
+    final entries = [
+      for (final day in days.value ?? const <DayGroup>[]) ...day.entries,
+    ];
+    // Only what's on screen counts, in list order.
+    final chosen = [
+      for (final e in entries)
+        if (selection.contains(e.ref)) e,
+    ];
+    final selecting = chosen.isNotEmpty;
+    EntrySelection selector() => ref.read(entrySelectionProvider.notifier);
 
     // Flutter: a CustomScrollView scrolls a list of "slivers", pieces of a
     // scrolling area that can behave differently (a plain box, a header
     // that sticks). A ListView is a CustomScrollView with a single sliver.
     // SafeArea keeps it, and the sticky headers, below the status bar.
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(child: _MonthBar(month: month)),
-          SliverToBoxAdapter(child: MonthSummaryCard(month: month)),
-          // Flutter (Dart): a `switch` expression on the AsyncValue picks
-          // what to show for each state; `...` spreads the chosen list of
-          // slivers into this one.
-          ...switch (days) {
-            AsyncData(:final value) when value.isEmpty => const [
-              SliverToBoxAdapter(child: _EmptyMonth()),
-            ],
-            AsyncData(:final value) => [
-              for (final day in value) _DaySection(day: day, today: today),
-            ],
-            AsyncError(:final error) => [
-              SliverToBoxAdapter(child: _LoadError(error: error)),
-            ],
-            _ => const [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(48),
-                  child: Center(child: CircularProgressIndicator()),
-                ),
-              ),
-            ],
-          },
-          // Room to scroll the last day clear of the + button and the bar.
-          SliverToBoxAdapter(
-            child: SizedBox(
-              height:
-                  AppShell.bottomInset +
-                  20 +
-                  MediaQuery.paddingOf(context).bottom,
+    // Flutter: PopScope decides what Android's back gesture does here.
+    // While selecting, back stops selecting instead of leaving the app.
+    return PopScope(
+      canPop: !selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) selector().clear();
+      },
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: selecting
+                  ? _SelectionBar(
+                      count: chosen.length,
+                      onClose: () => selector().clear(),
+                      onDelete: () => _deleteChosen(context, ref, chosen),
+                    )
+                  : _MonthBar(month: month),
             ),
+            SliverToBoxAdapter(child: MonthSummaryCard(month: month)),
+            // Flutter (Dart): a `switch` expression on the AsyncValue picks
+            // what to show for each state; `...` spreads the chosen list of
+            // slivers into this one.
+            ...switch (days) {
+              AsyncData(:final value) when value.isEmpty => const [
+                SliverToBoxAdapter(child: _EmptyMonth()),
+              ],
+              AsyncData(:final value) => [
+                for (final day in value)
+                  _DaySection(
+                    day: day,
+                    today: today,
+                    selected: selecting
+                        ? {for (final e in chosen) e.ref}
+                        : null,
+                    onTap: (entry) => selecting
+                        ? selector().toggle(entry.ref)
+                        : context.push(AppRoutes.editEntry(entry.ref)),
+                    onLongPress: (entry) => selector().toggle(entry.ref),
+                  ),
+              ],
+              AsyncError(:final error) => [
+                SliverToBoxAdapter(child: _LoadError(error: error)),
+              ],
+              _ => const [
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.all(48),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ),
+              ],
+            },
+            // Room to scroll the last day clear of the + button and the bar.
+            SliverToBoxAdapter(
+              child: SizedBox(
+                height:
+                    AppShell.bottomInset +
+                    20 +
+                    MediaQuery.paddingOf(context).bottom,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Asks once, then deletes all of [chosen] and stops selecting.
+  Future<void> _deleteChosen(
+    BuildContext context,
+    WidgetRef ref,
+    List<Entry> chosen,
+  ) async {
+    final summary = deleteManySummary(chosen);
+    final n = chosen.length;
+    final confirmed = await showDeleteSheet(
+      context,
+      title: summary.title,
+      body: summary.body,
+      confirmLabel: n == 1 ? 'Delete 1 entry' : 'Delete $n entries',
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await ref.read(entryDeleterProvider).deleteAll([
+        for (final e in chosen) e.ref,
+      ]);
+    } on ValidationException catch (e) {
+      // Nothing was deleted: the batch is all or nothing.
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.message)));
+      return;
+    }
+    ref.read(entrySelectionProvider.notifier).clear();
+  }
+}
+
+/// While selecting: ✕ to stop, how many are picked, and a red trash button.
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({
+    required this.count,
+    required this.onClose,
+    required this.onDelete,
+  });
+
+  final int count;
+  final VoidCallback onClose;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Row(
+        spacing: 8,
+        children: [
+          IconButton(
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.surfaceContainer,
+              fixedSize: const Size.square(44),
+            ),
+            tooltip: 'Stop selecting',
+            onPressed: onClose,
+            icon: const Icon(Icons.close_rounded),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: Text(
+                '$count selected',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+          ),
+          IconButton(
+            style: IconButton.styleFrom(
+              backgroundColor: scheme.surfaceContainer,
+              foregroundColor: scheme.error,
+              fixedSize: const Size.square(44),
+            ),
+            tooltip: 'Delete selected',
+            onPressed: onDelete,
+            icon: const Icon(Icons.delete_outline_rounded),
           ),
         ],
       ),
@@ -124,10 +254,21 @@ class _MonthBar extends ConsumerWidget {
 /// One day: a header that sticks to the top while its entries scroll past,
 /// then a rounded card of entries.
 class _DaySection extends StatelessWidget {
-  const _DaySection({required this.day, required this.today});
+  const _DaySection({
+    required this.day,
+    required this.today,
+    required this.selected,
+    required this.onTap,
+    required this.onLongPress,
+  });
 
   final DayGroup day;
   final DateTime today;
+
+  /// The picked entries, or null when not selecting.
+  final Set<EntryRef>? selected;
+  final ValueChanged<Entry> onTap;
+  final ValueChanged<Entry> onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -182,7 +323,9 @@ class _DaySection extends StatelessWidget {
                       ),
                     EntryTile(
                       entry: entry,
-                      onTap: () => context.push(AppRoutes.editEntry(entry.ref)),
+                      selected: selected?.contains(entry.ref),
+                      onTap: () => onTap(entry),
+                      onLongPress: () => onLongPress(entry),
                     ),
                   ],
                 ],

@@ -2,25 +2,37 @@ import 'package:flutter/material.dart';
 
 /// Asks before deleting: a sheet with what will be deleted, a red Delete
 /// and a Cancel. Completes with true only if Delete was tapped.
+/// [confirmLabel] is the red button's text.
 Future<bool> showDeleteSheet(
   BuildContext context, {
   required String title,
   required String body,
+  String confirmLabel = 'Delete',
 }) async {
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
+    // Flutter (go_router): each tab has its own navigator, drawn under the
+    // floating tab bar. The app's top navigator opens the sheet above
+    // everything, so the bar can't cover its buttons.
+    useRootNavigator: true,
     showDragHandle: true,
-    builder: (context) => _DeleteSheet(title: title, body: body),
+    builder: (context) =>
+        _DeleteSheet(title: title, body: body, confirmLabel: confirmLabel),
   );
   // Swiping the sheet away, or tapping outside it, gives null: no delete.
   return confirmed ?? false;
 }
 
 class _DeleteSheet extends StatelessWidget {
-  const _DeleteSheet({required this.title, required this.body});
+  const _DeleteSheet({
+    required this.title,
+    required this.body,
+    required this.confirmLabel,
+  });
 
   final String title;
   final String body;
+  final String confirmLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +92,7 @@ class _DeleteSheet extends StatelessWidget {
                   // Flutter: popping a route can return a value, here to
                   // the `await` in showDeleteSheet.
                   onPressed: () => Navigator.of(context).pop(true),
-                  child: const Text('Delete'),
+                  child: Text(confirmLabel),
                 ),
                 FilledButton(
                   style: pill.copyWith(
