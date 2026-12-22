@@ -14,6 +14,7 @@ import 'package:trackwize/features/transactions/domain/month_entries.dart';
 import 'package:trackwize/features/transactions/presentation/transaction_providers.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/delete_sheet.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/entry_tile.dart';
+import 'package:trackwize/features/transactions/presentation/widgets/month_picker_sheet.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/month_summary_card.dart';
 
 /// The Transactions tab: a month switcher, the month's summary card, and
@@ -222,14 +223,49 @@ class _MonthBar extends ConsumerWidget {
       fixedSize: const Size.square(44),
     );
 
+    final title = formatMonthTitle(month);
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 16, 8),
+      padding: const EdgeInsets.fromLTRB(12, 16, 16, 8),
       child: Row(
         children: [
+          // The title opens the month picker, to jump far without stepping
+          // one month at a time.
           Expanded(
-            child: Text(
-              formatMonthTitle(month),
-              style: Theme.of(context).textTheme.headlineSmall,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Semantics(
+                button: true,
+                label: 'Pick a month, now $title',
+                excludeSemantics: true,
+                // Without this, excludeSemantics would hide the tap too.
+                onTap: () => _pickMonth(context, ref),
+                child: InkWell(
+                  customBorder: const StadiumBorder(),
+                  onTap: () => _pickMonth(context, ref),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: SizedBox(
+                      height: 44,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 4,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: Theme.of(context).textTheme.headlineSmall,
+                            ),
+                          ),
+                          const Icon(Icons.keyboard_arrow_down_rounded),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
           IconButton(
@@ -248,6 +284,15 @@ class _MonthBar extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _pickMonth(BuildContext context, WidgetRef ref) async {
+    final picked = await showMonthPicker(
+      context,
+      selected: month,
+      current: Month.of(ref.read(clockProvider)()),
+    );
+    if (picked != null) ref.read(selectedMonthProvider.notifier).show(picked);
   }
 }
 
