@@ -17,7 +17,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.header,
     required this.onHeader,
     required this.onHeaderMuted,
-    required this.headerChip,
+    required this.headerDivider,
     required this.headerMoneyIn,
     required this.headerMoneyOut,
     required this.headerShareEnd,
@@ -41,8 +41,8 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Secondary text on [header].
   final Color onHeaderMuted;
 
-  /// The small Income / Spent cards inside [header].
-  final Color headerChip;
+  /// The thin line inside [header] that sets Income / Spent apart.
+  final Color headerDivider;
 
   /// Income and expense markers on [header]. Unlike [moneyIn] and
   /// [moneyOut], these don't change with the mode, because [header] doesn't.
@@ -68,7 +68,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? header,
     Color? onHeader,
     Color? onHeaderMuted,
-    Color? headerChip,
+    Color? headerDivider,
     Color? headerMoneyIn,
     Color? headerMoneyOut,
     Color? headerShareEnd,
@@ -80,7 +80,7 @@ class AppColors extends ThemeExtension<AppColors> {
     header: header ?? this.header,
     onHeader: onHeader ?? this.onHeader,
     onHeaderMuted: onHeaderMuted ?? this.onHeaderMuted,
-    headerChip: headerChip ?? this.headerChip,
+    headerDivider: headerDivider ?? this.headerDivider,
     headerMoneyIn: headerMoneyIn ?? this.headerMoneyIn,
     headerMoneyOut: headerMoneyOut ?? this.headerMoneyOut,
     headerShareEnd: headerShareEnd ?? this.headerShareEnd,
@@ -98,7 +98,7 @@ class AppColors extends ThemeExtension<AppColors> {
       header: mix(header, other.header),
       onHeader: mix(onHeader, other.onHeader),
       onHeaderMuted: mix(onHeaderMuted, other.onHeaderMuted),
-      headerChip: mix(headerChip, other.headerChip),
+      headerDivider: mix(headerDivider, other.headerDivider),
       headerMoneyIn: mix(headerMoneyIn, other.headerMoneyIn),
       headerMoneyOut: mix(headerMoneyOut, other.headerMoneyOut),
       headerShareEnd: mix(headerShareEnd, other.headerShareEnd),

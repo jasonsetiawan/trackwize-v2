@@ -28,7 +28,7 @@ abstract final class AppTheme {
     header: AppPalette.graphite,
     onHeader: AppPalette.paper,
     onHeaderMuted: _mix(AppPalette.stone, AppPalette.paper, 0.25),
-    headerChip: _mix(AppPalette.graphite, AppPalette.paper, 0.07),
+    headerDivider: _mix(AppPalette.graphite, AppPalette.paper, 0.07),
     headerMoneyIn: AppPalette.moneyInOnDark,
     headerMoneyOut: AppPalette.moneyOutOnDark,
     headerShareEnd: AppPalette.stone,

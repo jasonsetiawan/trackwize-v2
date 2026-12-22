@@ -50,7 +50,6 @@ void main() {
         ('expense on background', colors.moneyOut, scheme.surface),
         ('header text', colors.onHeader, colors.header),
         ('header secondary text', colors.onHeaderMuted, colors.header),
-        ('header text on its small cards', colors.onHeader, colors.headerChip),
         ('header income marker', colors.headerMoneyIn, colors.header),
         ('header expense marker', colors.headerMoneyOut, colors.header),
         ('active tab label', colors.onNavActive, colors.navActive),
