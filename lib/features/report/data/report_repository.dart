@@ -88,24 +88,33 @@ class ReportRepository {
     );
   }
 
-  /// Spending per category in [month] compared with the month before,
-  /// biggest increase first. A category appears if it had spending in
-  /// either month.
-  Stream<List<CategoryChange>> watchChangesFromPreviousMonth(Month month) {
+  /// Spending per category in this month's part of [window] compared with
+  /// the previous month's part, biggest increase first. A category appears
+  /// if it had spending in either part.
+  ///
+  /// For a finished month that's the whole month against the whole month
+  /// before; for a month in progress, the same days of each (see
+  /// [ComparisonWindow]).
+  Stream<List<CategoryChange>> watchChanges(ComparisonWindow window) {
     final c = _db.categories;
-    final previous = month.previous;
+    // The previous part always ends before this month starts, so one
+    // filter on the month's start tells the two parts apart.
     final current = _t.amount.sum(
-      filter: _t.occurredAt.isBiggerOrEqualValue(month.start),
+      filter: _t.occurredAt.isBiggerOrEqualValue(window.currentStart),
     );
     final before = _t.amount.sum(
-      filter: _t.occurredAt.isSmallerThanValue(month.start),
+      filter: _t.occurredAt.isSmallerThanValue(window.currentStart),
     );
     final query =
         _db.select(c).join([
             innerJoin(_t, _t.categoryId.equalsExp(c.id), useColumns: false),
           ])
           ..addColumns([current, before])
-          ..where(_isExpense & _inRange(previous.start, month.end))
+          ..where(
+            _isExpense &
+                (_inRange(window.previousStart, window.previousEnd) |
+                    _inRange(window.currentStart, window.currentEnd)),
+          )
           ..groupBy([c.id]);
     return query.watch().map(
       (rows) => sortChanges([

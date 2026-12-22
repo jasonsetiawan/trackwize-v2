@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/core/time/month.dart';
 import 'package:trackwize/features/report/data/report_repository.dart';
+import 'package:trackwize/features/report/domain/report_models.dart';
 import 'package:trackwize/features/transactions/data/transaction_repository.dart';
 import 'package:trackwize/features/transfers/data/transfer_repository.dart';
 
@@ -107,7 +108,9 @@ void main() {
     // October: too old, ignored
     await add('Groceries', 999999, DateTime(2026, 10, 31));
 
-    final changes = await report.watchChangesFromPreviousMonth(dec).first;
+    // Seen in January: December is over, so whole months are compared.
+    final window = ComparisonWindow.of(dec, DateTime(2027, 1, 5));
+    final changes = await report.watchChanges(window).first;
     expect(
       changes.map((c) => (c.category.name, c.current, c.previous, c.delta)),
       [
@@ -117,6 +120,27 @@ void main() {
         ('Entertainment', 0, 50000, -50000),
       ],
     );
+  });
+
+  test('a month in progress is compared with the same days before', () async {
+    // 1–10 November: counted.
+    await add('Snacks', 100000, DateTime(2026, 11, 1));
+    await add('Snacks', 40000, DateTime(2026, 11, 10, 23, 59));
+    // 11 November onwards: after the same days, ignored.
+    await add('Snacks', 999999, DateTime(2026, 11, 11));
+    await add('Bills', 500000, DateTime(2026, 11, 25));
+    // 1–10 December: counted.
+    await add('Snacks', 60000, DateTime(2026, 12, 3));
+    await add('Transport', 30000, DateTime(2026, 12, 10, 18));
+    // Dated later in December (planned ahead): not yet part of it.
+    await add('Transport', 777777, DateTime(2026, 12, 11));
+
+    final window = ComparisonWindow.of(dec, DateTime(2026, 12, 10, 9));
+    final changes = await report.watchChanges(window).first;
+    expect(changes.map((c) => (c.category.name, c.current, c.previous)), [
+      ('Transport', 30000, 0),
+      ('Snacks', 60000, 140000),
+    ]);
   });
 
   test('the summary updates live when a transaction is added', () async {
