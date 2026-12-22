@@ -1,6 +1,6 @@
 # M4: Monthly report
 
-> **Status: in progress.** Questions answered (see "Decided"); waiting on mockup approval (D12). No UI code until the owner approves the mockups.
+> **Status: in progress.** Mockups approved; the Tracker is built and tested, and smoke-tested on the Pixel 9 Pro. Waiting on the owner's fine-tuning on the phone.
 > Mockups: https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy#page-m4 (page "M4 Tracker · Monochrome").
 
 **Goal:** the Tracker tab answers "where did my money go?" for any month: the totals, which categories took the money, how spending moved across the month, and what changed since last month (product brief, questions 1–4). Built on M2's tested report queries in `lib/features/report/` and M3's look (D22).
@@ -56,17 +56,18 @@ The owner took every default (2026-12-22):
 ## Tasks
 
 - [x] Ask the open questions; record the answers under "Decided"
-- [ ] Mockups (HTML artifact, on the existing canvas) of the Tracker tab, light and dark: empty month, typical month, many categories, month in progress. The owner approves them.
-- [ ] Add `fl_chart`
-- [ ] Report logic in plain Dart, with unit tests: top-5-plus-Other grouping, daily average, headline change, plus whatever the answers add (e.g. the same-days comparison)
-- [ ] Report providers (`.family` per month) + tests
-- [ ] Tracker screen: month switcher and totals card (reused from M3)
-- [ ] By category: donut + ranked list + widget tests
-- [ ] Daily trend chart + widget tests
-- [ ] Vs last month section + widget tests
-- [ ] Empty month and loading states + tests
-- [ ] Phone: smoke test on the Pixel 9 Pro; the owner fine-tunes
-- [ ] Decisions added to `docs/decisions.md`
+- [x] Mockups (HTML artifact, on the existing canvas) of the Tracker tab, light and dark: empty month, typical month, many categories, month in progress. The owner approved them after two changes (top-5 list with "N more", unclipped off-white bars).
+- [x] Add `fl_chart`
+- [x] Report logic in plain Dart, with unit tests: top 5 plus the rest, whole percents adding to 100 (shared with Portfolio), daily average, the comparison window and its top 3 up/down, the headline change
+- [x] Report providers (`.family` per month); the screen tests cover them through the real database
+- [x] Tracker screen: month bar (moved out of Transactions into a shared `MonthBar`) and totals card reused from M3
+- [x] By category: donut + top 5 + "N more" + widget tests
+- [x] Daily trend chart (tap a bar) + widget tests
+- [x] Vs last month section + widget tests
+- [x] Empty month and loading states + tests
+- [x] Phone: smoke test on the Pixel 9 Pro (profile build, the owner's real data)
+- [ ] Phone: the owner fine-tunes
+- [x] Decisions added to `docs/decisions.md` (D27, D28)
 - [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed

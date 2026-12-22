@@ -125,6 +125,13 @@ abstract final class AppTheme {
       ? color
       : _mix(color, const Color(0xFF000000), 0.4);
 
+  /// A category's colour in a chart (the donut, the share bars). On white
+  /// cards it is deepened a little, so pale ones (Snacks) stay visible.
+  static Color categoryChart(Color color, Brightness brightness) =>
+      brightness == Brightness.dark
+      ? color
+      : _mix(color, const Color(0xFF000000), 0.12);
+
   // Sizes and weights from the approved mockup. Only the styles the app uses
   // are set; Flutter fills the rest of the TextTheme with its defaults.
   //
