@@ -12,6 +12,7 @@ import 'package:trackwize/core/time/month.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
 import 'package:trackwize/features/categories/presentation/category_providers.dart';
 import 'package:trackwize/features/transactions/data/transaction_repository.dart';
+import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/domain/month_entries.dart';
 import 'package:trackwize/features/transactions/presentation/transaction_providers.dart';
 import 'package:trackwize/features/transfers/data/transfer_repository.dart';
@@ -86,6 +87,39 @@ void main() {
       expect(container.read(selectedMonthProvider), Month(2026, 11));
       notifier.show(Month(2025, 3));
       expect(container.read(selectedMonthProvider), Month(2025, 3));
+    });
+  });
+
+  group('entrySelectionProvider', () {
+    const lunch = EntryRef.transaction(1);
+    const atm = EntryRef.transfer(1);
+
+    test('starts empty; toggling picks and unpicks', () {
+      // Keeps the provider alive between reads, as the screen would.
+      final sub = container.listen(entrySelectionProvider, (_, _) {});
+      addTearDown(sub.close);
+      final selection = container.read(entrySelectionProvider.notifier);
+      expect(container.read(entrySelectionProvider), isEmpty);
+
+      selection
+        ..toggle(lunch)
+        ..toggle(atm);
+      // A transaction and a transfer with the same id are different rows.
+      expect(container.read(entrySelectionProvider), {lunch, atm});
+
+      selection.toggle(lunch);
+      expect(container.read(entrySelectionProvider), {atm});
+      selection.clear();
+      expect(container.read(entrySelectionProvider), isEmpty);
+    });
+
+    test('changing the month clears it', () {
+      final sub = container.listen(entrySelectionProvider, (_, _) {});
+      addTearDown(sub.close);
+      container.read(entrySelectionProvider.notifier).toggle(lunch);
+
+      container.read(selectedMonthProvider.notifier).previous();
+      expect(container.read(entrySelectionProvider), isEmpty);
     });
   });
 

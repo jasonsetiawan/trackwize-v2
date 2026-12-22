@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/features/transactions/domain/month_entries.dart';
@@ -154,6 +155,77 @@ void main() {
 
     test('no entries, no days', () {
       expect(groupByDay([]), isEmpty);
+    });
+  });
+
+  group('deleteManySummary', () {
+    final at = DateTime(2026, 12, 20, 12);
+    TransactionEntry spent(int id, int amount, {String? note}) =>
+        TransactionEntry(
+          transaction: tx(id, amount, expense, at).copyWith(note: Value(note)),
+          category: categories[1]!,
+          account: accounts[1]!,
+        );
+    TransferEntry moved(int id, int amount, {int fee = 0}) => TransferEntry(
+      transfer: transfer(id, amount, at, fee: fee),
+      from: accounts[2]!,
+      to: accounts[1]!,
+    );
+
+    test('rows are named by description, else category, else accounts', () {
+      expect(spent(1, 1, note: 'Lunch').title, 'Lunch');
+      expect(spent(2, 1).title, 'Snacks');
+      expect(moved(1, 1).title, 'BCA → Cash');
+    });
+
+    test('one entry', () {
+      final s = deleteManySummary([spent(1, 25000, note: 'Lunch')]);
+      expect(s.title, 'Delete 1 entry?');
+      expect(s.body, "Lunch, Rp 25.000. This can't be undone.");
+    });
+
+    test('two entries are both named, with their total', () {
+      final s = deleteManySummary([
+        spent(1, 25000, note: 'Lunch at Warteg Bahari'),
+        spent(2, 18000, note: 'Coffee'),
+      ]);
+      expect(s.title, 'Delete 2 entries?');
+      expect(
+        s.body,
+        'Lunch at Warteg Bahari and Coffee, Rp 43.000 in total. '
+        "This can't be undone.",
+      );
+    });
+
+    test('more than two name the first two and count the rest', () {
+      final s = deleteManySummary([
+        spent(1, 1000, note: 'A'),
+        spent(2, 2000, note: 'B'),
+        spent(3, 3000, note: 'C'),
+        spent(4, 4000, note: 'D'),
+      ]);
+      expect(s.title, 'Delete 4 entries?');
+      expect(
+        s.body,
+        "A, B and 2 more, Rp 10.000 in total. This can't be undone.",
+      );
+    });
+
+    test('a transfer with a fee says the fee goes too', () {
+      final s = deleteManySummary([
+        spent(1, 25000, note: 'Lunch'),
+        moved(1, 500000, fee: 2500),
+      ]);
+      expect(
+        s.body,
+        'Lunch and BCA → Cash, Rp 525.000 in total. '
+        "Transfer fees are deleted too. This can't be undone.",
+      );
+      // Without a fee, nothing about fees.
+      expect(
+        deleteManySummary([moved(2, 100000)]).body,
+        "BCA → Cash, Rp 100.000. This can't be undone.",
+      );
     });
   });
 }

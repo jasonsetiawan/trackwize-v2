@@ -2,6 +2,7 @@
 // that would clash with the database's Category row class.
 import 'package:flutter/foundation.dart' show immutable;
 import 'package:trackwize/core/db/app_database.dart';
+import 'package:trackwize/core/formatting/money.dart';
 import 'package:trackwize/features/transactions/domain/entry_form.dart';
 
 /// One row of the Transactions list: an income or expense, or a transfer.
@@ -25,6 +26,12 @@ sealed class Entry {
 
   /// Where this entry is saved, to open it in the form.
   EntryRef get ref;
+
+  /// The row's main line: the description, or what it is.
+  String get title;
+
+  /// The amount moved, without sign (a transfer's fee not included).
+  int get amount;
 }
 
 /// An income or expense, with the category and account it belongs to.
@@ -52,6 +59,13 @@ final class TransactionEntry extends Entry {
 
   @override
   EntryRef get ref => EntryRef.transaction(transaction.id);
+
+  // The description leads; without one, the category does.
+  @override
+  String get title => transaction.note ?? category.name;
+
+  @override
+  int get amount => transaction.amount;
 }
 
 /// Money moved between two accounts. Its fee, if any, is shown inside this
@@ -78,6 +92,12 @@ final class TransferEntry extends Entry {
 
   @override
   EntryRef get ref => EntryRef.transfer(transfer.id);
+
+  @override
+  String get title => '${from.name} → ${to.name}';
+
+  @override
+  int get amount => transfer.amount;
 }
 
 /// The entries of one calendar day, newest first.
@@ -155,4 +175,27 @@ List<DayGroup> groupByDay(List<Entry> entries) {
     }
   }
   return groups;
+}
+
+/// What the sheet says before deleting the selected [entries], e.g.
+/// "Delete 2 entries?" and "Lunch and Coffee, Rp 43.000 in total. This
+/// can't be undone." It names two entries, then counts the rest.
+({String title, String body}) deleteManySummary(List<Entry> entries) {
+  final n = entries.length;
+  final names = [for (final e in entries) e.title];
+  final named = switch (names) {
+    [final one] => one,
+    [final a, final b] => '$a and $b',
+    [final a, final b, ...] => '$a, $b and ${n - 2} more',
+    [] => '',
+  };
+  final total = formatRupiah(entries.fold(0, (sum, e) => sum + e.amount));
+  final money = n == 1 ? total : '$total in total';
+  final fees = entries.any((e) => e is TransferEntry && e.transfer.fee > 0)
+      ? ' Transfer fees are deleted too.'
+      : '';
+  return (
+    title: n == 1 ? 'Delete 1 entry?' : 'Delete $n entries?',
+    body: "$named, $money.$fees This can't be undone.",
+  );
 }

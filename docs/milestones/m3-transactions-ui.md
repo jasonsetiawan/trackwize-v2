@@ -83,7 +83,7 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 - [x] Add/edit form (expense, income, transfer, description) + widget tests
 - [x] Delete with confirmation bottom sheet + test
 - [x] Clearer form errors: a snackbar naming what's missing, a warning icon on each message, scroll and focus to the first problem (added after the owner tried the form) + tests
-- [ ] Select to delete: long-press a row to select, tap more, delete them after one confirmation (added after the owner tried the form) + tests
+- [x] Select to delete: long-press a row to select, tap more, delete them after one confirmation (added after the owner tried the form) + tests
 - [ ] Portfolio tab (balances) + widget test
 - [x] Phone: first on-device database check (`integration_test/database_on_device_test.dart`, passed on the Pixel 9 Pro)
 - [ ] Phone: the owner fine-tunes the screens with hot reload

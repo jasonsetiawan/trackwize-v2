@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trackwize/core/router/app_router.dart';
 import 'package:trackwize/core/theme/app_colors.dart';
+import 'package:trackwize/features/transactions/presentation/transaction_providers.dart';
 
 /// The frame around the three tabs: the current tab's screen, the floating
-/// bottom bar and, on Transactions, the + button.
-class AppShell extends StatelessWidget {
+/// bottom bar and, on Transactions, the + button (hidden while selecting
+/// entries to delete).
+class AppShell extends ConsumerWidget {
   const AppShell({required this.navigationShell, super.key});
 
   /// Space the floating bar and the + button cover at the bottom. Tab
@@ -31,15 +34,21 @@ class AppShell extends StatelessWidget {
   );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final onTransactions = navigationShell.currentIndex == 0;
+    final selecting = ref.watch(
+      // Flutter (Riverpod): `select` watches one derived value, so the
+      // shell rebuilds only when selecting starts or stops, not on every
+      // tap that changes which rows are picked.
+      entrySelectionProvider.select((picked) => picked.isNotEmpty),
+    );
     // Flutter: a Stack paints its children on top of each other, last on
     // top, like layers. `Positioned` pins a child to the Stack's edges.
     return Scaffold(
       body: Stack(
         children: [
           Positioned.fill(child: navigationShell),
-          if (onTransactions)
+          if (onTransactions && !selecting)
             Positioned(
               right: 20,
               bottom: 100 + MediaQuery.paddingOf(context).bottom,

@@ -7,6 +7,7 @@ import 'package:trackwize/features/categories/presentation/category_providers.da
 import 'package:trackwize/features/report/data/report_repository.dart';
 import 'package:trackwize/features/report/domain/report_models.dart';
 import 'package:trackwize/features/transactions/data/transaction_repository.dart';
+import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/domain/month_entries.dart';
 import 'package:trackwize/features/transfers/data/transfer_repository.dart';
 
@@ -29,6 +30,31 @@ class SelectedMonth extends Notifier<Month> {
 
 final selectedMonthProvider = NotifierProvider<SelectedMonth, Month>(
   SelectedMonth.new,
+);
+
+/// The entries picked for deleting on the Transactions screen. Empty means
+/// not selecting: the screen shows the month and the + button.
+class EntrySelection extends Notifier<Set<EntryRef>> {
+  // Flutter (Riverpod): watching the month inside `build` makes this
+  // provider rebuild, back to empty, whenever the month changes, so a
+  // selection never spans months.
+  @override
+  Set<EntryRef> build() {
+    ref.watch(selectedMonthProvider);
+    return const {};
+  }
+
+  /// Adds [entry], or removes it if it was picked. Starts selecting when
+  /// it's the first.
+  void toggle(EntryRef entry) => state = state.contains(entry)
+      ? ({...state}..remove(entry))
+      : {...state, entry};
+
+  void clear() => state = const {};
+}
+
+final entrySelectionProvider = NotifierProvider<EntrySelection, Set<EntryRef>>(
+  EntrySelection.new,
 );
 
 // The per-month providers below are `.autoDispose`: when no screen shows
