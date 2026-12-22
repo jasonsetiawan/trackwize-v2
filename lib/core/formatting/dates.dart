@@ -3,6 +3,7 @@ import 'package:trackwize/core/time/month.dart';
 
 final DateFormat _monthTitle = DateFormat('MMMM y');
 final DateFormat _monthShort = DateFormat('MMM');
+final DateFormat _monthName = DateFormat('MMMM');
 final DateFormat _weekdayDay = DateFormat('EEE, d MMM');
 final DateFormat _dayMonth = DateFormat('d MMM');
 final DateFormat _dayMonthYear = DateFormat('d MMM y');
@@ -13,6 +14,12 @@ String formatMonthTitle(Month month) => _monthTitle.format(month.start);
 
 /// `Dec`, for the month picker's tiles.
 String formatMonthShort(Month month) => _monthShort.format(month.start);
+
+/// `December`, inside a sentence ("Compared with December").
+String formatMonthName(Month month) => _monthName.format(month.start);
+
+/// `Sun, 1 Nov`, always the date (no "Today"), e.g. for a chart's bars.
+String formatWeekdayDate(DateTime day) => _weekdayDay.format(day);
 
 /// A day header in the list: `Today`, `Yesterday`, else `Fri, 18 Dec`.
 ///

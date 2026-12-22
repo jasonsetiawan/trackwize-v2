@@ -33,7 +33,16 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Clearer form errors: Save pops up a message above the button naming what's missing ("Enter an amount above 0 and pick a category"). Snackbars across the app are rounded and carry a hint of red, since they report problems. The messages under the fields get a warning icon and bolder text. Save also scrolls to the first problem if it's off screen, and opens the keyboard on the amount if that's missing.
 - Select to delete: long-press a row in the list to start selecting, tap more rows to add or remove them, then delete them all after one confirmation ("Delete 2 entries?", naming them and their total). Transfers take their fees with them, and the batch is all or nothing. ✕ or the back gesture stops selecting; the + button hides meanwhile.
 - Portfolio tab: the total balance across all accounts, a bar in each account's own colour showing how it is spread over the accounts holding money, with a legend ("● BCA 95%"), and a card per account with its badge, type and live balance. Read-only; the gear for Settings comes with account management in M5.
+- Tracker tab, the monthly report, for the same month as Transactions (picking a month on one tab moves the other):
+  - the month's net, income and spending card
+  - spending by category: a donut of the top 5 categories in their own colours, with the month's total in the middle and the rest as one grey slice; below it the same top 5 with amounts, percents (adding up to 100) and share bars, and an "N more categories" row that opens the rest
+  - day by day: a bar per day, true to scale, with a dashed line for the daily average; tap a bar to see that day's total; days still to come are dashed outlines
+  - compared with last month: "Spent 12% more than October", then the three categories that went up most and the three that went down most, with "Show all" for the rest. While a month is in progress it's compared with the same days of last month ("1–22 Nov").
+  - a month with no spending says "Nothing to report yet"
+- `fl_chart` for the Tracker's charts.
 
 ### Changed
 
 - CI generates drift code with `build_runner` before analyzing and testing; generated `*.g.dart` files are no longer committed.
+- Month-over-month changes per category are computed over a comparison window: the whole month before for a finished month, the same days for the month in progress.
+- The "percents add up to 100" rounding (largest remainder) is shared by Portfolio's share bar and the Tracker's category list.

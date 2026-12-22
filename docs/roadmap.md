@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase:** M4 (monthly report), on `milestone/m4-monthly-report`: design questions answered; waiting on mockup approval. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
+**Current phase:** M4 (monthly report), on `milestone/m4-monthly-report`: the Tracker is built and on the phone; waiting on the owner's fine-tuning. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
 
 Each milestone, or sub-phase, gets its own `milestone/<slug>` branch off `develop` and its own PR into `develop`. Plan and checklist for each phase: `docs/milestones/<slug>.md`.
 
