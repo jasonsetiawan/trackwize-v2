@@ -1,7 +1,7 @@
 # M3: Transactions UI
 
-> **Status: mockups approved (Option 4, Monochrome). Next: schema v2, then the screens.**
-> Mockups: https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy (page "Option 4 · Monochrome"). Build only what they show (D12); sizes and spacing get fine-tuned on the phone.
+> **Status: done, in review.** Everything below is built, tested and tried on the Pixel 9 Pro.
+> Mockups: https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy (pages "Option 4 · Monochrome", "M3 additions" and "M3 fine-tuning"). Build only what they show (D12).
 
 **Goal:** the first real screens. Log an expense, income or transfer in a few seconds, and see the month's entries grouped by day. Built on the M2 data layer.
 
@@ -86,9 +86,9 @@ Each has a recommended default. "Defaults are fine" plus an accent colour is a c
 - [x] Select to delete: long-press a row to select, tap more, delete them after one confirmation (added after the owner tried the form) + tests
 - [x] Portfolio tab (balances) + widget test. The Settings gear waits for M5, since there is no Settings screen yet.
 - [x] Phone: first on-device database check (`integration_test/database_on_device_test.dart`, passed on the Pixel 9 Pro)
-- [ ] Phone: the owner fine-tunes the screens with hot reload
-- [ ] Decisions added to `docs/decisions.md`
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+- [x] Phone: the owner fine-tunes the screens (mocked up first, then built: smaller summary card, month picker, coloured share bar)
+- [x] Decisions added to `docs/decisions.md` (D23–D26)
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
 
