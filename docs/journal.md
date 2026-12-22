@@ -4,6 +4,42 @@ Where the project stands, newest entry first. **Updated only when Jason asks** (
 
 ---
 
+## 2026-12-22: Session 3, M3 transactions UI merged; ready for M4
+
+**Where we are:** M3 (PR #6) is merged into `develop` (rebase-merged, 21 commits), and its branch is deleted. Dependabot PRs #2–#4 (CI action bumps) are merged too, and CI on `develop` is green with all of them. No phase branch is open: next is M4 (monthly report), which starts with `start-phase`.
+
+**Done:**
+- Design: six M3 questions answered; five palettes mocked up; the owner chose Option 4 "Monochrome", light and dark (D22). Mockups, including later additions, are on the canvas https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy (pages "Option 4 · Monochrome", "M3 additions", "M3 fine-tuning").
+- Schema v2: account icon and colour, BCA seeded beside Cash, upgrade tested against a frozen v1 database (D20, D21). First on-device database test passed on the Pixel 9 Pro (`integration_test/`).
+- Theme with Inter bundled; a test checks text contrast ≥ 4.5:1.
+- `go_router` shell: floating tab bar (Transactions, Tracker placeholder, Portfolio) and a + button.
+- Transactions screen: month switcher (‹ › plus a month picker on the title), a compact summary card, day cards with sticky headers.
+- Add/edit form for expense, income and transfer with fee; delete from the form; long-press to select several and delete them at once (all or nothing).
+- Clearer form errors: a red-tinted snack bar naming what's missing, plus an icon message under each field.
+- Portfolio: total balance, a share bar in account colours, a card per account.
+- Fixes found by tests or on the phone: sheets hidden under the tab bar (now on the root navigator); TalkBack couldn't switch tabs; the share bar never drew (zero height).
+- 204 tests. Every screen was smoke-tested on the Pixel 9 Pro (a profile build is installed there).
+
+**Decisions:**
+- D20–D22: hand-written migrations with frozen schemas; account icon and colour, no logos; the Monochrome look.
+- D23: M3 grew after the owner tried it (select to delete, clearer errors, smaller card, month picker, coloured bar), each mocked up and approved first.
+- D24: form errors are a snack bar plus field messages; snack bars are rounded and tinted red.
+- D25: sheets open on the root navigator; anything using `excludeSemantics` carries its own tap.
+- D26: the share bar uses account colours; only accounts holding money get a slice; percents add up to 100.
+- Workflow: for fine-tuning, the owner wants a mockup first, then code. Several commits can be proposed together for one approval.
+
+**Next steps:**
+1. Start M4 with `start-phase` (branch `milestone/m4-monthly-report`). This journal entry is uncommitted on `develop` and goes into M4's first commit.
+2. Write the M4 plan with open questions, then mockups of the Tracker report for the owner to approve before any code.
+3. Build M4 on the existing tested queries in `lib/features/report/` (`watchSummary`, `watchSpendingByCategory`, `watchDailySpending`, `watchChangesFromPreviousMonth`). Add `fl_chart` then. Reuse the month picker and the header card style.
+
+**Open questions:**
+- M4 design questions (to be written by `start-phase`).
+- Whether to replace the owner's name with "the owner" in older docs, `CLAUDE.md`, skills and older journal entries (from session 2, still open).
+- Final package ID (D13), due in M1.
+
+---
+
 ## 2026-12-20: Session 2, M2 data layer merged; M3 waiting on design questions
 
 **Where we are:** M0 (PR #1) and M2 (PR #5) are merged into `develop`. M3 has started on the local branch `milestone/m3-transactions-ui` (not pushed). Its only commit is the plan with six open design questions. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
