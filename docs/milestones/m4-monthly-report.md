@@ -1,6 +1,6 @@
 # M4: Monthly report
 
-> **Status: in progress.** Mockups approved; the Tracker is built and tested, and smoke-tested on the Pixel 9 Pro. Waiting on the owner's fine-tuning on the phone.
+> **Status: done, in review.** Everything below is built, tested and smoke-tested on the Pixel 9 Pro.
 > Mockups: https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy#page-m4 (page "M4 Tracker · Monochrome").
 
 **Goal:** the Tracker tab answers "where did my money go?" for any month: the totals, which categories took the money, how spending moved across the month, and what changed since last month (product brief, questions 1–4). Built on M2's tested report queries in `lib/features/report/` and M3's look (D22).
@@ -66,9 +66,9 @@ The owner took every default (2026-12-22):
 - [x] Vs last month section + widget tests
 - [x] Empty month and loading states + tests
 - [x] Phone: smoke test on the Pixel 9 Pro (profile build, the owner's real data)
-- [ ] Phone: the owner fine-tunes
+- [x] Phone: the owner fine-tunes (no changes asked for; fine-tuning can come with a later phase)
 - [x] Decisions added to `docs/decisions.md` (D27, D28)
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
 
