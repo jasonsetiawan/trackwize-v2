@@ -1,4 +1,5 @@
 import 'package:trackwize/core/db/app_database.dart';
+import 'package:trackwize/core/formatting/percent.dart';
 
 /// An account with its current balance in rupiah.
 ///
@@ -28,6 +29,7 @@ typedef BalanceShare = ({AccountBalance item, double fraction, int percent});
 /// exactly 100 (largest remainder rounding), so "BCA 95% · Cash 5%" never
 /// reads as 99% or 101%. Returns an empty list when no account holds money.
 List<BalanceShare> balanceShares(Iterable<AccountBalance> balances) {
+  // Percents add up to exactly 100 (D26, see `wholePercents`).
   // Flutter (Dart): `..sort` is a cascade: it sorts the new list and the
   // expression still evaluates to the list, like Rust's `{ v.sort(); v }`.
   // Dart's sort isn't stable, so ties fall back to the original order.
@@ -43,19 +45,7 @@ List<BalanceShare> balanceShares(Iterable<AccountBalance> balances) {
   final total = totalBalance(positive);
   if (total == 0) return const [];
 
-  // Whole percents, rounded down, then the points left over go to the
-  // slices that lost the most to rounding.
-  final exact = [for (final b in positive) b.balance * 100 / total];
-  final percents = [for (final x in exact) x.floor()];
-  final leftover = 100 - percents.fold<int>(0, (sum, p) => sum + p);
-  final byRemainder = [for (var i = 0; i < exact.length; i++) i]
-    ..sort((a, b) {
-      final diff = (exact[b] - percents[b]).compareTo(exact[a] - percents[a]);
-      return diff != 0 ? diff : a.compareTo(b);
-    });
-  for (final i in byRemainder.take(leftover)) {
-    percents[i]++;
-  }
+  final percents = wholePercents([for (final b in positive) b.balance]);
 
   return [
     for (var i = 0; i < positive.length; i++)
@@ -68,8 +58,7 @@ List<BalanceShare> balanceShares(Iterable<AccountBalance> balances) {
 }
 
 /// "95%", or "<1%" for a slice too small to round up to 1.
-String formatSharePercent(BalanceShare share) =>
-    share.percent == 0 ? '<1%' : '${share.percent}%';
+String formatSharePercent(BalanceShare share) => formatPercent(share.percent);
 
 /// The account type as shown under an account's name: "Cash", "Bank",
 /// "E-wallet".
