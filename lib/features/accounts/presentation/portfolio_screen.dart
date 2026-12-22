@@ -122,8 +122,8 @@ class _TotalCard extends StatelessWidget {
   }
 }
 
-/// One slice per account holding money, largest first and palest, then a
-/// legend ("BCA 95%").
+/// One slice per account holding money, largest first, in the account's
+/// colour, then a legend (dot, "BCA", "95%").
 class _ShareBar extends StatelessWidget {
   const _ShareBar({required this.shares});
 
@@ -133,14 +133,8 @@ class _ShareBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
-    // Even steps from the palest to the darkest shade, one per slice.
-    Color shade(int i) => shares.length == 1
-        ? colors.onHeader
-        : Color.lerp(
-            colors.onHeader,
-            colors.headerShareEnd,
-            i / (shares.length - 1),
-          )!;
+    // Each slice in its account's own colour, the same as its badge (D21).
+    Color shade(BalanceShare s) => Color(s.item.account.colorValue);
     final described = [
       for (final s in shares) '${s.item.account.name} ${formatSharePercent(s)}',
     ].join(', ');
@@ -158,20 +152,23 @@ class _ShareBar extends StatelessWidget {
           image: true,
           label: 'Share of the total: $described',
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(5),
+            borderRadius: BorderRadius.circular(6),
             child: SizedBox(
-              height: 10,
+              height: 12,
               // Flutter: in a Row, Expanded children share the free width in
               // proportion to their `flex`, like CSS flex-grow. Each slice's
               // flex is its share in tenths of a percent (at least 1, so a
               // tiny account still shows a sliver).
+              // `stretch` makes each slice as tall as the bar: a ColoredBox
+              // with no child would otherwise shrink to zero height.
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 3,
                 children: [
-                  for (final (i, s) in shares.indexed)
+                  for (final s in shares)
                     Expanded(
                       flex: (s.fraction * 1000).round().clamp(1, 1000),
-                      child: ColoredBox(color: shade(i)),
+                      child: ColoredBox(color: shade(s)),
                     ),
                 ],
               ),
@@ -181,25 +178,30 @@ class _ShareBar extends StatelessWidget {
         // The legend repeats what the bar's description says.
         ExcludeSemantics(
           child: Wrap(
-            spacing: 16,
-            runSpacing: 6,
+            spacing: 18,
+            runSpacing: 8,
             children: [
-              for (final (i, s) in shares.indexed)
+              for (final s in shares)
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
+                  spacing: 8,
                   children: [
                     Container(
-                      width: 8,
-                      height: 8,
+                      width: 10,
+                      height: 10,
                       decoration: BoxDecoration(
-                        color: shade(i),
+                        color: shade(s),
                         shape: BoxShape.circle,
                       ),
                     ),
                     Text(
-                      '${s.item.account.name} ${formatSharePercent(s)}',
-                      style: text.bodySmall?.copyWith(
+                      s.item.account.name,
+                      style: text.labelMedium?.copyWith(color: colors.onHeader),
+                    ),
+                    Text(
+                      formatSharePercent(s),
+                      style: text.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
                         color: colors.onHeaderMuted,
                       ),
                     ),

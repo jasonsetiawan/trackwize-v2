@@ -32,7 +32,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Delete: the edit form has a trash button that asks first, in a bottom sheet that says what goes ("Lunch, Rp 25.000 from Cash on 20 Dec. This can't be undone."). Deleting a transfer deletes its fee too.
 - Clearer form errors: Save pops up a message above the button naming what's missing ("Enter an amount above 0 and pick a category"). Snackbars across the app are rounded and carry a hint of red, since they report problems. The messages under the fields get a warning icon and bolder text. Save also scrolls to the first problem if it's off screen, and opens the keyboard on the amount if that's missing.
 - Select to delete: long-press a row in the list to start selecting, tap more rows to add or remove them, then delete them all after one confirmation ("Delete 2 entries?", naming them and their total). Transfers take their fees with them, and the batch is all or nothing. ✕ or the back gesture stops selecting; the + button hides meanwhile.
-- Portfolio tab: the total balance across all accounts, a bar showing how it is spread over the accounts holding money ("BCA 95% · Cash 5%"), and a card per account with its badge, type and live balance. Read-only; the gear for Settings comes with account management in M5.
+- Portfolio tab: the total balance across all accounts, a bar in each account's own colour showing how it is spread over the accounts holding money, with a legend ("● BCA 95%"), and a card per account with its badge, type and live balance. Read-only; the gear for Settings comes with account management in M5.
 
 ### Changed
 
