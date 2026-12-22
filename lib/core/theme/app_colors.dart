@@ -20,6 +20,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.headerChip,
     required this.headerMoneyIn,
     required this.headerMoneyOut,
+    required this.headerShareEnd,
     required this.navActive,
     required this.onNavActive,
   });
@@ -48,6 +49,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color headerMoneyIn;
   final Color headerMoneyOut;
 
+  /// The share bar on Portfolio's total card shades its slices from
+  /// [onHeader] (the largest account) to this (the smallest).
+  final Color headerShareEnd;
+
   /// The active tab's pill in the bottom bar, and the text on it.
   final Color navActive;
   final Color onNavActive;
@@ -66,6 +71,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? headerChip,
     Color? headerMoneyIn,
     Color? headerMoneyOut,
+    Color? headerShareEnd,
     Color? navActive,
     Color? onNavActive,
   }) => AppColors(
@@ -77,6 +83,7 @@ class AppColors extends ThemeExtension<AppColors> {
     headerChip: headerChip ?? this.headerChip,
     headerMoneyIn: headerMoneyIn ?? this.headerMoneyIn,
     headerMoneyOut: headerMoneyOut ?? this.headerMoneyOut,
+    headerShareEnd: headerShareEnd ?? this.headerShareEnd,
     navActive: navActive ?? this.navActive,
     onNavActive: onNavActive ?? this.onNavActive,
   );
@@ -94,6 +101,7 @@ class AppColors extends ThemeExtension<AppColors> {
       headerChip: mix(headerChip, other.headerChip),
       headerMoneyIn: mix(headerMoneyIn, other.headerMoneyIn),
       headerMoneyOut: mix(headerMoneyOut, other.headerMoneyOut),
+      headerShareEnd: mix(headerShareEnd, other.headerShareEnd),
       navActive: mix(navActive, other.navActive),
       onNavActive: mix(onNavActive, other.onNavActive),
     );
