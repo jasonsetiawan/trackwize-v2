@@ -44,8 +44,17 @@ void main() {
         isButton: true,
         isSelected: true,
         hasSelectedState: true,
+        hasTapAction: true,
       ),
     );
+  });
+
+  testApp('TalkBack can switch tabs', (tester) async {
+    // Flutter (testing): this sends the "tap" a screen reader sends on a
+    // double-tap, straight to the tab's semantics node.
+    tester.semantics.tap(find.semantics.byLabel('Portfolio'));
+    await tester.pumpAndSettle();
+    expect(find.byType(PortfolioScreen), findsOneWidget);
   });
 
   testApp('switches tabs; + only shows on Transactions', (tester) async {

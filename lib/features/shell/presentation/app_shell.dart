@@ -164,6 +164,9 @@ class _NavItem extends StatelessWidget {
       // The label is drawn as text only when selected; this stops TalkBack
       // from reading it twice.
       excludeSemantics: true,
+      // excludeSemantics also hides the InkWell's tap, so TalkBack needs
+      // this one to switch tabs.
+      onTap: onTap,
       child: InkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
