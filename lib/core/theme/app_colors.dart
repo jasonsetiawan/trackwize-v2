@@ -22,6 +22,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.headerMoneyOut,
     required this.navActive,
     required this.onNavActive,
+    required this.sheetTile,
   });
 
   /// Income amounts. Green, and used for nothing else.
@@ -52,6 +53,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color navActive;
   final Color onNavActive;
 
+  /// Tappable tiles on a bottom sheet, such as the months in the month
+  /// picker: a shade lighter than the dark sheet, white on the light one.
+  final Color sheetTile;
+
   /// The active theme's colours.
   static AppColors of(BuildContext context) =>
       Theme.of(context).extension<AppColors>()!;
@@ -68,6 +73,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? headerMoneyOut,
     Color? navActive,
     Color? onNavActive,
+    Color? sheetTile,
   }) => AppColors(
     moneyIn: moneyIn ?? this.moneyIn,
     moneyOut: moneyOut ?? this.moneyOut,
@@ -79,6 +85,7 @@ class AppColors extends ThemeExtension<AppColors> {
     headerMoneyOut: headerMoneyOut ?? this.headerMoneyOut,
     navActive: navActive ?? this.navActive,
     onNavActive: onNavActive ?? this.onNavActive,
+    sheetTile: sheetTile ?? this.sheetTile,
   );
 
   @override
@@ -96,6 +103,7 @@ class AppColors extends ThemeExtension<AppColors> {
       headerMoneyOut: mix(headerMoneyOut, other.headerMoneyOut),
       navActive: mix(navActive, other.navActive),
       onNavActive: mix(onNavActive, other.onNavActive),
+      sheetTile: mix(sheetTile, other.sheetTile),
     );
   }
 }

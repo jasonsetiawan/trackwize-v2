@@ -33,6 +33,8 @@ abstract final class AppTheme {
     headerMoneyOut: AppPalette.moneyOutOnDark,
     navActive: AppPalette.paper,
     onNavActive: AppPalette.ink,
+    // Dark sheets are graphite, so their tiles are a shade lighter.
+    sheetTile: _mix(AppPalette.graphite, AppPalette.paper, 0.08),
   );
 
   static ThemeData dark() {
@@ -104,6 +106,7 @@ abstract final class AppTheme {
       _shared.copyWith(
         moneyIn: AppPalette.moneyInOnLight,
         moneyOut: AppPalette.moneyOutOnLight,
+        sheetTile: _white,
       ),
       // Sheets take the warm background, so the white cards on them stand
       // out.
