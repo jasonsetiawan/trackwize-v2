@@ -7,8 +7,8 @@ Decisions already made, with the reasons. Don't reverse one without asking Jason
 | D1 | 2026-12-19 | Flutter, Android only | Jason's choice. One codebase, and he's learning Flutter. |
 | D2 | 2026-12-19 | Offline-first, local SQLite, no backend | Personal financial data stays on the phone. No accounts, no server cost. |
 | D3 | 2026-12-19 | IDR only; money stored as `int` rupiah, never `double` | Rupiah has no practical sub-unit, and floating point causes rounding errors in sums. |
-| D4 | 2026-12-19 | Manual entry for the MVP. OCR (M7) and notification capture (M8) later. | Get the core loop working first. Notification access is a sensitive permission and fragile, so it needs its own milestone. |
-| D5 | 2026-12-19 | Transactions carry `source` (`manual \| ocr \| notification`) and a nullable `rawPayload` from schema v1 | So M7 and M8 need no destructive migration, and the original capture can be re-parsed later. |
+| D4 | 2026-12-19 | Manual entry for the MVP. OCR (M7) and notification capture (M8, now M9) later. | Get the core loop working first. Notification access is a sensitive permission and fragile, so it needs its own milestone. |
+| D5 | 2026-12-19 | Transactions carry `source` (`manual \| ocr \| notification`) and a nullable `rawPayload` from schema v1 | So M7 and M8 (notification capture, now M9) need no destructive migration, and the original capture can be re-parsed later. |
 | D6 | 2026-12-19 | State management: `flutter_riverpod` with hand-written providers (no codegen) | Testable, standard. Fewer generated files makes it easier to learn. |
 | D7 | 2026-12-19 | DB: `drift` | Typed SQL, migrations, and `GROUP BY` aggregates for reports. In-memory DB in tests. |
 | D8 | 2026-12-19 | Branching: `main` is release-only (just the README until the first release); `develop` is the default and integration branch; one `milestone/*` branch per phase | Jason wants `main` to stay clean until a real release. |
