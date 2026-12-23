@@ -143,6 +143,42 @@ void main() {
     expect(addButton(), findsOneWidget);
   });
 
+  testWidgetsWithDb('the sheet warns about each account left below Rp 0', (
+    tester,
+    db,
+  ) async {
+    final cash = await cashAccountId(db);
+    final bca = await bcaAccountId(db);
+    final transactions = TransactionRepository(db);
+    final salary = await categoryId(db, 'Salary');
+    final food = await categoryId(db, 'Food & Drinks');
+    // Each account spends its opening balance plus its salary.
+    for (final account in [cash, bca]) {
+      await transactions.add(
+        amount: 1000000,
+        accountId: account,
+        categoryId: salary,
+        occurredAt: DateTime(2026, 12, 1, 9),
+        note: account == cash ? 'Cash pay' : 'BCA pay',
+      );
+      await transactions.add(
+        amount: 10500000,
+        accountId: account,
+        categoryId: food,
+        occurredAt: DateTime(2026, 12, 2, 9),
+      );
+    }
+    await startApp(tester, db);
+
+    await longPress(tester, 'Cash pay');
+    await tap(tester, find.text('BCA pay'));
+    await tap(tester, find.byTooltip('Delete selected'));
+    expect(find.text('Cash would go to -Rp 500.000'), findsOneWidget);
+    expect(find.text('BCA would go to -Rp 500.000'), findsOneWidget);
+    await tap(tester, find.text('Delete 2 entries'));
+    expect(find.text('Cash pay'), findsNothing);
+  });
+
   testWidgetsWithDb('a selected transfer takes its fee with it', (
     tester,
     db,

@@ -398,5 +398,89 @@ void main() {
       // Spent is back to zero: the fee expense went with the transfer.
       expect(find.text('Rp 0'), findsNWidgets(3));
     });
+
+    testWidgetsWithDb('warns when an account would go below Rp 0', (
+      tester,
+      db,
+    ) async {
+      final cash = await cashAccountId(db);
+      // Cash: 10.000.000 + 500.000 from BCA − 10.200.000 spent = 300.000.
+      await TransferRepository(db).add(
+        amount: 500000,
+        fromAccountId: await bcaAccountId(db),
+        toAccountId: cash,
+        occurredAt: DateTime(2026, 12, 19, 10),
+      );
+      await TransactionRepository(db).add(
+        amount: 10200000,
+        accountId: cash,
+        categoryId: await categoryId(db, 'Food & Drinks'),
+        occurredAt: DateTime(2026, 12, 20, 8),
+      );
+      await startApp(tester, db);
+      await tapText(tester, 'BCA → Cash');
+
+      await tester.tap(trash());
+      await tester.pumpAndSettle();
+      expect(find.text('Cash would go to -Rp 200.000'), findsOneWidget);
+      // Still allowed.
+      await tapText(tester, 'Delete');
+      expect(find.text('BCA → Cash'), findsNothing);
+    });
+  });
+
+  group('the balance rule', () {
+    testWidgetsWithDb('an expense Cash can\'t cover is refused, and says why', (
+      tester,
+      db,
+    ) async {
+      await startApp(tester, db);
+      await openNewEntry(tester);
+      await tester.enterText(amountField(), '10300000');
+      await tapText(tester, 'Snacks');
+      await tapText(tester, 'Save');
+
+      // D24: the message under the amount, and the snack bar.
+      expect(
+        inForm(find.text('Not enough in Cash: this would leave -Rp 300.000.')),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Cash only has Rp 10.000.000. Lower the amount or pick another '
+          'account.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(EntryFormScreen), findsOneWidget);
+      expect(await db.select(db.transactions).get(), isEmpty);
+
+      // Changing the amount clears the message; then it saves.
+      await tester.enterText(amountField(), '10000000');
+      await tester.pump();
+      expect(inForm(find.textContaining('Not enough in Cash')), findsNothing);
+      await tapText(tester, 'Save');
+      expect(find.byType(EntryFormScreen), findsNothing);
+    });
+
+    testWidgetsWithDb('a transfer counts its fee against the sender', (
+      tester,
+      db,
+    ) async {
+      await startApp(tester, db);
+      await openNewEntry(tester);
+      await tapText(tester, 'Transfer');
+      await tester.enterText(amountField(), '10000000');
+      await tester.enterText(find.byKey(const ValueKey('fee')), '2500');
+      await tapText(tester, 'Save');
+      expect(
+        inForm(find.text('Not enough in Cash: this would leave -Rp 2.500.')),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Cash only has Rp 10.000.000'),
+        findsOneWidget,
+      );
+    });
   });
 }

@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trackwize/features/accounts/presentation/account_form_screen.dart';
+import 'package:trackwize/features/accounts/presentation/accounts_screen.dart';
 import 'package:trackwize/features/accounts/presentation/portfolio_screen.dart';
 import 'package:trackwize/features/report/presentation/tracker_screen.dart';
+import 'package:trackwize/features/settings/presentation/settings_screen.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
 import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/presentation/entry_form_screen.dart';
@@ -20,6 +23,18 @@ abstract final class AppRoutes {
   /// The same form, editing a saved entry: `/entry/transaction/42`.
   static String editEntry(EntryRef entry) =>
       '/entry/${entry.type.name}/${entry.id}';
+
+  /// Settings, from the gear on Portfolio, over the tabs.
+  static const settings = '/settings';
+
+  /// Settings › Accounts: the list, reorder, archived.
+  static const accounts = '/settings/accounts';
+
+  /// The account form, for a new account.
+  static const newAccount = '/settings/accounts/new';
+
+  /// The account form, editing account [id] (also from a Portfolio card).
+  static String editAccount(int id) => '/settings/accounts/$id';
 }
 
 /// The app's single router. A provider, so it is created once and tests get
@@ -96,9 +111,48 @@ GoRouter createAppRouter() {
           child: EntryFormScreen(editing: _entryRef(state)),
         ),
       ),
+      // Flutter (go_router): `routes` inside a GoRoute nest paths, so
+      // `accounts` lives at /settings/accounts. `context.push` puts only the
+      // named page on the stack, so a Portfolio card can open an account's
+      // form directly and back returns to Portfolio.
+      GoRoute(
+        path: AppRoutes.settings,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const SettingsScreen(),
+        routes: [
+          GoRoute(
+            path: 'accounts',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const AccountsScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                parentNavigatorKey: rootKey,
+                pageBuilder: (context, state) => const MaterialPage(
+                  fullscreenDialog: true,
+                  child: AccountFormScreen(),
+                ),
+              ),
+              GoRoute(
+                path: ':id',
+                parentNavigatorKey: rootKey,
+                redirect: (context, state) =>
+                    _accountId(state) == null ? AppRoutes.accounts : null,
+                pageBuilder: (context, state) => MaterialPage(
+                  fullscreenDialog: true,
+                  child: AccountFormScreen(accountId: _accountId(state)),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     ],
   );
 }
+
+int? _accountId(GoRouterState state) =>
+    int.tryParse(state.pathParameters['id'] ?? '');
 
 // Flutter (go_router): `:type` and `:id` in a path are parameters, read from
 // `state.pathParameters`, like route captures in a web framework.

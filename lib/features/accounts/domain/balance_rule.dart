@@ -53,6 +53,26 @@ class BalanceShortfall {
   String toString() => 'BalanceShortfall($accountName: $before → $after)';
 }
 
+/// The delete sheet's warning line: "BCA would go to -Rp 1.250.000".
+String shortfallWarning(BalanceShortfall s) =>
+    '${s.accountName} would go to ${formatRupiah(s.after)}';
+
+/// The snack bar for a blocked save that takes [spent] (amount, plus a
+/// transfer's fee) from the account in [s]: what it can still cover, and
+/// what to do. "Cash only has Rp 257.000. Lower the amount or pick another
+/// account."
+String shortfallHint(BalanceShortfall s, {required int spent}) {
+  // The account would end at `after` once `spent` is taken, so without it
+  // it could cover `spent + after`. That also counts an edited entry's old
+  // amount, which goes back to the account first.
+  final available = spent + s.after;
+  return available > 0
+      ? '${s.accountName} only has ${formatRupiah(available)}. '
+            'Lower the amount or pick another account.'
+      : '${s.accountName} has nothing left to spend. '
+            'Pick another account.';
+}
+
 /// A save blocked by [balanceChangeAllowed]. Its message follows D24:
 /// "Not enough in Cash: this would leave -Rp 25.000."
 class InsufficientBalanceException extends ValidationException {

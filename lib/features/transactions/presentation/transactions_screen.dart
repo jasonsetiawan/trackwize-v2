@@ -6,6 +6,7 @@ import 'package:trackwize/core/formatting/money.dart';
 import 'package:trackwize/core/router/app_router.dart';
 import 'package:trackwize/core/time/clock.dart';
 import 'package:trackwize/core/errors/validation_exception.dart';
+import 'package:trackwize/features/accounts/domain/balance_rule.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
 import 'package:trackwize/features/transactions/data/entry_deleter.dart';
 import 'package:trackwize/features/transactions/domain/entry_form.dart';
@@ -128,11 +129,17 @@ class TransactionsScreen extends ConsumerWidget {
   ) async {
     final summary = deleteManySummary(chosen);
     final n = chosen.length;
+    // Which accounts the delete would push below Rp 0: warned, not blocked.
+    final shortfalls = await ref.read(entryDeleterProvider).shortfalls([
+      for (final e in chosen) e.ref,
+    ]);
+    if (!context.mounted) return;
     final confirmed = await showDeleteSheet(
       context,
       title: summary.title,
       body: summary.body,
       confirmLabel: n == 1 ? 'Delete 1 entry' : 'Delete $n entries',
+      warnings: [for (final s in shortfalls) shortfallWarning(s)],
     );
     if (!confirmed || !context.mounted) return;
     try {

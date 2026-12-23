@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:trackwize/core/formatting/money.dart';
+import 'package:trackwize/core/router/app_router.dart';
 import 'package:trackwize/core/theme/app_colors.dart';
+import 'package:trackwize/core/widgets/screen_top_bar.dart';
 import 'package:trackwize/features/accounts/domain/account_balance.dart';
+import 'package:trackwize/features/accounts/domain/account_form.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
 import 'package:trackwize/features/accounts/presentation/widgets/account_badge.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
 
 /// The Portfolio tab: the total across all accounts, how it is spread over
-/// them, and a card per account with its balance. Read-only until account
-/// management comes in M5.
+/// them, and a card per account with its balance. The gear opens Settings;
+/// a card opens its account's form.
 class PortfolioScreen extends ConsumerWidget {
   const PortfolioScreen({super.key});
 
@@ -49,9 +53,16 @@ class PortfolioScreen extends ConsumerWidget {
             // line up when switching tabs.
             child: SizedBox(
               height: 44,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text('Portfolio', style: text.headlineSmall),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Portfolio', style: text.headlineSmall)),
+                  RoundIconButton(
+                    key: const ValueKey('open-settings'),
+                    icon: Icons.settings_outlined,
+                    tooltip: 'Settings',
+                    onPressed: () => context.push(AppRoutes.settings),
+                  ),
+                ],
               ),
             ),
           ),
@@ -84,6 +95,7 @@ class _TotalCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final shares = balanceShares(balances);
+    final owed = owedLine(balances);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -111,6 +123,15 @@ class _TotalCard extends StatelessWidget {
               style: text.displaySmall?.copyWith(color: colors.onHeader),
             ),
           ),
+          // What's owed on credit cards is already taken off the total.
+          if (owed != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Text(
+                owed,
+                style: text.bodySmall?.copyWith(color: colors.onHeaderMuted),
+              ),
+            ),
           // No bar when no account holds money: there is nothing to split.
           if (shares.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -262,47 +283,52 @@ class _AccountCard extends StatelessWidget {
     final account = item.account;
 
     // Flutter: MergeSemantics makes TalkBack read the card as one item
-    // ("BCA · Bank, Rp 5.428.500") rather than two separate texts.
+    // ("BCA · Bank, Rp 5.428.500, button") rather than separate texts.
     return MergeSemantics(
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 148),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainer,
-          borderRadius: BorderRadius.circular(24),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            AccountBadge(account: account, size: 42, radius: 14),
-            const SizedBox(height: 16),
-            Column(
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: ValueKey('portfolio-account-${account.id}'),
+          onTap: () => context.push(AppRoutes.editAccount(account.id)),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 148),
+            padding: const EdgeInsets.all(16),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 2,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  '${account.name} · ${account.type.label}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.labelMedium?.copyWith(
-                    fontWeight: FontWeight.w400,
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    formatRupiah(item.balance),
-                    style: text.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
+                AccountBadge(account: account, size: 42, radius: 14),
+                const SizedBox(height: 16),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      '${account.name} · ${account.type.label}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.labelMedium?.copyWith(
+                        fontWeight: FontWeight.w400,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        formatRupiah(item.balance),
+                        style: text.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ],
+          ),
         ),
       ),
     );

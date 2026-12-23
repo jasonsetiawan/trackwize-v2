@@ -1,6 +1,6 @@
 # M5a: Accounts
 
-> **Status: in progress.** Questions answered (below); mockups approved by the owner (2026-12-23); the data layer is done; the screens are next.
+> **Status: in progress.** Questions answered (below); mockups approved by the owner (2026-12-23); the data layer and the screens are done; the phone smoke test is next.
 
 **Goal:** the owner manages the accounts in the app (add, edit, reorder, archive) instead of relying on the seeded Cash and BCA (D21), can add a **credit card** account, and the M3 bug is fixed: only a credit account may go below Rp 0. M5 is split in two at the owner's request; categories and budgets follow in M5b (`m5b-categories-budgets`).
 
@@ -51,12 +51,12 @@ The owner took every recommended option (2026-12-22):
 - [x] `AccountRepository`: update (name, type, opening balance, icon, colour), reorder, archive and restore rules, with tests
 - [x] Balance guard: plain-Dart rule (`balance_rule.dart`) + `BalanceGuard`, which reads every balance before and after the write in the same SQL transaction and throws (rolling back) on failure, for transactions, transfers (amount + fee) and account edits, with tests. Test databases now start Cash and BCA at Rp 10.000.000 (`openTestDatabase`), so older tests can still spend.
 - [x] Delete preview (`EntryDeleter.shortfalls`): which accounts a delete would push below Rp 0, single and multi-delete, with tests
-- [ ] Settings screen + route + widget tests
-- [ ] Settings › Accounts (list, reorder, archived, restore) + widget tests
-- [ ] Account form screen + icon and colour pickers + widget tests
-- [ ] Portfolio: gear, tap a card to edit + widget tests
-- [ ] Entry form: blocked-save message (D24) + widget tests
-- [ ] Delete sheet: balance warning + widget tests
+- [x] Settings screen + route + widget tests
+- [x] Settings › Accounts (list, reorder, archived, restore) + widget tests
+- [x] Account form screen + icon and colour pickers + widget tests
+- [x] Portfolio: gear, tap a card to edit, the "owed on credit cards" line + widget tests
+- [x] Entry form: blocked-save message (D24) + widget tests
+- [x] Delete sheet: balance warning + widget tests
 - [ ] Phone: smoke test on the Pixel 9 Pro
 - [ ] Phone: the owner fine-tunes
 - [ ] Decisions added to `docs/decisions.md`
@@ -78,7 +78,7 @@ Not for the mockups. Needed once the screens run, for the smoke test and fine-tu
 
 - Rolling back a drift `transaction` by throwing inside it (like returning `Err` from a closure wrapped in SQL `BEGIN … ROLLBACK`)
 - Nested routes in `go_router` (Settings › Accounts › Edit) pushed above the tab bar
-- An edit form pre-filled from a database row, and `PopScope` to ask before throwing away unsaved changes
+- An edit form pre-filled from a database row (asking before throwing away unsaved changes, with `PopScope`, was left out: the mockups don't have it)
 - `ReorderableListView` and saving a new order in one write
 - Selectable grids for the icon and colour pickers, with `Semantics(selected:)` for TalkBack
 - Adding a value to an enhanced enum stored by name, and `switch` exhaustiveness making every place that uses it handle the new value

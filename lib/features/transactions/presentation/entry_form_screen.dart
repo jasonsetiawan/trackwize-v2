@@ -7,9 +7,12 @@ import 'package:trackwize/core/formatting/amount_input.dart';
 import 'package:trackwize/core/formatting/dates.dart';
 import 'package:trackwize/core/time/clock.dart';
 import 'package:trackwize/core/time/month.dart';
+import 'package:trackwize/core/widgets/problem_snack_bar.dart';
+import 'package:trackwize/features/accounts/domain/balance_rule.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
 import 'package:trackwize/features/accounts/presentation/widgets/account_badge.dart';
 import 'package:trackwize/features/categories/presentation/category_providers.dart';
+import 'package:trackwize/features/transactions/data/entry_deleter.dart';
 import 'package:trackwize/features/transactions/data/transaction_repository.dart';
 import 'package:trackwize/features/transactions/domain/entry_form.dart';
 import 'package:trackwize/features/transactions/presentation/entry_form_providers.dart';
@@ -90,6 +93,11 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
 
   EntryErrors _errors = EntryErrors.none;
 
+  /// A save blocked by the balance rule (M5a): the message under the
+  /// amount, and the account outlined in red. Cleared by any change.
+  String? _balanceError;
+  int? _balanceAccountId;
+
   /// After the first Save, errors update as you fix them.
   bool _triedToSave = false;
   bool _saving = false;
@@ -124,7 +132,12 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
   );
 
   void _revalidate() {
-    if (_triedToSave) setState(() => _errors = _validate());
+    if (!_triedToSave) return;
+    setState(() {
+      _errors = _validate();
+      _balanceError = null;
+      _balanceAccountId = null;
+    });
   }
 
   /// Changes some state, then refreshes the error messages.
@@ -206,16 +219,39 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
     if (_saving) return;
 
     setState(() => _saving = true);
+    final amount = parseAmountInput(_amount.text);
     try {
-      await _write(parseAmountInput(_amount.text));
+      await _write(amount);
+    } on InsufficientBalanceException catch (e) {
+      // The save would leave an account below Rp 0 and was undone (D24:
+      // the snack bar, plus the message under the amount).
+      if (!mounted) return;
+      final s = e.shortfall;
+      setState(() {
+        _saving = false;
+        _balanceError = e.message;
+        _balanceAccountId = s.accountId;
+      });
+      // When the short account is the one paying, say what it can cover.
+      final transfer = _mode == EntryMode.transfer;
+      final payer = switch (_mode) {
+        EntryMode.expense => _accountId,
+        EntryMode.transfer => _fromAccountId,
+        EntryMode.income => null,
+      };
+      final spent = amount + (transfer ? parseAmountInput(_fee.text) : 0);
+      showProblemSnackBar(
+        context,
+        s.accountId == payer ? shortfallHint(s, spent: spent) : e.message,
+        bottom: _saveBarHeight,
+      );
+      return;
     } on ValidationException catch (e) {
       // The repository caught something the form didn't (e.g. the entry
       // was deleted meanwhile). Its message is written for the user.
       if (!mounted) return;
       setState(() => _saving = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      showProblemSnackBar(context, e.message, bottom: _saveBarHeight);
       return;
     }
     if (!mounted) return;
@@ -225,27 +261,8 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
   }
 
   /// Pops up a message above the Save button naming what's missing.
-  void _showProblems(EntryErrors errors) {
-    final scheme = Theme.of(context).colorScheme;
-    // Flutter: ScaffoldMessenger shows snack bars for the screen. Hiding the
-    // current one first means tapping Save twice doesn't queue a second.
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          // Floats above the Save button instead of covering it.
-          margin: const EdgeInsets.fromLTRB(20, 0, 20, _saveBarHeight + 8),
-          duration: const Duration(seconds: 3),
-          content: Row(
-            spacing: 10,
-            children: [
-              Icon(Icons.error_outline_rounded, color: scheme.error),
-              Expanded(child: Text(errors.summary)),
-            ],
-          ),
-        ),
-      );
-  }
+  void _showProblems(EntryErrors errors) =>
+      showProblemSnackBar(context, errors.summary, bottom: _saveBarHeight);
 
   /// Scrolls to the first section with a problem, top to bottom. A missing
   /// amount also gets the keyboard; otherwise the keyboard closes, so it
@@ -363,10 +380,16 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
       fee: saved.fee,
     );
 
+    // Which accounts deleting it would push below Rp 0: warned, not blocked.
+    final shortfalls = await ref.read(entryDeleterProvider).shortfalls([
+      editing,
+    ]);
+    if (!mounted) return;
     final confirmed = await showDeleteSheet(
       context,
       title: summary.title,
       body: summary.body,
+      warnings: [for (final s in shortfalls) shortfallWarning(s)],
     );
     if (!confirmed || !mounted) return;
 
@@ -380,9 +403,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
       }
     } on ValidationException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(e.message)));
+      showProblemSnackBar(context, e.message, bottom: _saveBarHeight);
       return;
     }
     if (!mounted) return;
@@ -427,7 +448,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
                       controller: _amount,
                       focusNode: _amountFocus,
                       autofocus: _isNew,
-                      error: _errors.amount,
+                      error: _errors.amount ?? _balanceError,
                     ),
                     _DescriptionField(controller: _note),
                     if (transfer) ...[
@@ -435,6 +456,7 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
                         key: _accountsKey,
                         from: account(_fromAccountId),
                         to: account(_toAccountId),
+                        short: _balanceAccountId,
                         error: _errors.accounts,
                         onPickFrom: () => _pickAccount(
                           'From account',
@@ -473,6 +495,9 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
                             if (!transfer)
                               PillChip(
                                 key: const ValueKey('account-chip'),
+                                problem:
+                                    _balanceAccountId != null &&
+                                    _balanceAccountId == _accountId,
                                 leading: switch (account(_accountId)) {
                                   final a? => AccountBadge(account: a),
                                   null => const Icon(
@@ -744,6 +769,7 @@ class _TransferAccounts extends StatelessWidget {
     required this.from,
     super.key,
     required this.to,
+    required this.short,
     required this.error,
     required this.onPickFrom,
     required this.onPickTo,
@@ -751,6 +777,9 @@ class _TransferAccounts extends StatelessWidget {
 
   final Account? from;
   final Account? to;
+
+  /// The account a blocked save would leave below Rp 0, outlined in red.
+  final int? short;
   final String? error;
   final VoidCallback onPickFrom;
   final VoidCallback onPickTo;
@@ -769,6 +798,7 @@ class _TransferAccounts extends StatelessWidget {
                 key: const ValueKey('from-account'),
                 role: 'From',
                 account: from,
+                problem: short != null && short == from?.id,
                 onTap: onPickFrom,
               ),
             ),
@@ -777,6 +807,7 @@ class _TransferAccounts extends StatelessWidget {
                 key: const ValueKey('to-account'),
                 role: 'To',
                 account: to,
+                problem: short != null && short == to?.id,
                 onTap: onPickTo,
               ),
             ),

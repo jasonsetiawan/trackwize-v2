@@ -43,6 +43,12 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - A credit card account type: its balance is what's owed, shown negative, and it lowers the total. Paying the bill is a transfer from the bank.
 - Account data for M5a's screens: editing an account (name, type, opening balance, icon, colour), saving a new order, and archive rules (any balance; never the last active account). The account form's 12 icons and 10 colours.
 - A delete preview: which accounts deleting one or several entries would push below Rp 0, for the delete sheet's warning.
+- Settings, from a gear on Portfolio: Manage › Accounts ("2 active · 1 archived") and About (the app's version).
+- Settings › Accounts: every active account with its type and balance; drag ≡ to change the order used everywhere; Add account; an Archived (N) section with Restore.
+- The account form (add and edit): name, type, opening balance (or "Amount owed" for a credit card), 12 icons and 10 colours, with a live preview. A new account takes its type's icon and colour until you pick others. Archive is the button at the top right, with a confirmation that says what the account still holds. Tapping an account on Portfolio opens its form.
+- Portfolio says what's owed on credit cards under the total ("After Rp 2.350.000 owed on BCA Card").
+- A blocked save says why, under the amount and in the snack bar ("Cash only has Rp 257.000. Lower the amount or pick another account."), and outlines the account in red.
+- The delete sheet warns, one line per account, when a delete would leave an account below Rp 0 ("BCA would go to -Rp 1.250.000"), for one entry or several.
 
 ### Changed
 
