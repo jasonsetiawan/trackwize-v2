@@ -39,7 +39,7 @@ void main() {
     expect(find.text('BCA · Bank'), findsOneWidget);
     // No account holds money, so there is nothing to split.
     expect(find.bySemanticsLabel(RegExp('^Share of the total')), findsNothing);
-  });
+  }, openingBalance: 0);
 
   testWidgetsWithDb('balances, total and shares follow the entries', (
     tester,
@@ -54,19 +54,20 @@ void main() {
       categoryId: await categoryId(db, 'Salary'),
       occurredAt: DateTime(2026, 12, 1, 9),
     );
-    await transactions.add(
-      amount: 43000,
-      accountId: cash,
-      categoryId: await categoryId(db, 'Food & Drinks'),
-      occurredAt: DateTime(2026, 12, 20, 12),
-    );
-    // BCA → Cash 300.000 with a 2.500 fee.
+    // BCA → Cash 300.000 with a 2.500 fee. Saved before the lunch, so Cash
+    // never goes below Rp 0 (which the balance rule would block).
     await TransferRepository(db).add(
       amount: 300000,
       fee: 2500,
       fromAccountId: bca,
       toAccountId: cash,
       occurredAt: DateTime(2026, 12, 19, 10),
+    );
+    await transactions.add(
+      amount: 43000,
+      accountId: cash,
+      categoryId: await categoryId(db, 'Food & Drinks'),
+      occurredAt: DateTime(2026, 12, 20, 12),
     );
     await openPortfolio(tester, db);
 
@@ -100,5 +101,5 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Rp 200.000'), findsOneWidget);
     expect(find.text('Rp 5.897.500'), findsOneWidget);
-  });
+  }, openingBalance: 0);
 }

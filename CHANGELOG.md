@@ -40,9 +40,16 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
   - compared with last month: "Spent 12% more than October", then the three categories that went up most and the three that went down most, with "Show all" for the rest. While a month is in progress it's compared with the same days of last month ("1–22 Nov").
   - a month with no spending says "Nothing to report yet"
 - `fl_chart` for the Tracker's charts.
+- A credit card account type: its balance is what's owed, shown negative, and it lowers the total. Paying the bill is a transfer from the bank.
+- Account data for M5a's screens: editing an account (name, type, opening balance, icon, colour), saving a new order, and archive rules (any balance; never the last active account). The account form's 12 icons and 10 colours.
+- A delete preview: which accounts deleting one or several entries would push below Rp 0, for the delete sheet's warning.
 
 ### Changed
 
 - CI generates drift code with `build_runner` before analyzing and testing; generated `*.g.dart` files are no longer committed.
 - Month-over-month changes per category are computed over a comparison window: the whole month before for a finished month, the same days for the month in progress.
 - The "percents add up to 100" rounding (largest remainder) is shared by Portfolio's share bar and the Tracker's category list.
+
+### Fixed
+
+- Only a credit card may go below Rp 0. Saving an entry, a transfer (amount plus fee) or an account change that would leave another account below Rp 0 is refused and changes nothing; the check runs in the same SQL transaction as the save. An account already below Rp 0 can still be changed, as long as it doesn't get lower. Deleting is never blocked.

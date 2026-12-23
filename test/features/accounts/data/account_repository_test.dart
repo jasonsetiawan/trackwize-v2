@@ -16,7 +16,8 @@ void main() {
   final day = DateTime(2026, 12, 10);
 
   setUp(() {
-    db = openTestDatabase();
+    // Empty accounts, like a new install, so balances are easy to follow.
+    db = openTestDatabase(openingBalance: 0);
     accounts = AccountRepository(db);
     transactions = TransactionRepository(db);
     transfers = TransferRepository(db);
@@ -62,6 +63,156 @@ void main() {
         accounts.add(name: 'Cash', type: AccountType.cash),
         throwsA(isA<ValidationException>()),
       );
+    });
+  });
+
+  group('add, more', () {
+    test('takes an icon and colour the owner picked', () async {
+      final id = await accounts.add(
+        name: 'Jago',
+        type: AccountType.bank,
+        iconKey: 'savings',
+        colorValue: 0xFF00838F,
+      );
+      final jago = (await accounts.getById(id))!;
+      expect((jago.iconKey, jago.colorValue), ('savings', 0xFF00838F));
+    });
+
+    test(
+      'a credit card starts owing; other types can\'t start below 0',
+      () async {
+        final card = await accounts.add(
+          name: 'BCA Card',
+          type: AccountType.credit,
+          openingBalance: -2350000,
+        );
+        expect((await accounts.getById(card))!.openingBalance, -2350000);
+        expect((await balances())['BCA Card'], -2350000);
+        await expectLater(
+          accounts.add(
+            name: 'Jago',
+            type: AccountType.bank,
+            openingBalance: -1,
+          ),
+          throwsA(isA<ValidationException>()),
+        );
+      },
+    );
+  });
+
+  group('update', () {
+    late int gopay;
+    setUp(() async {
+      gopay = await accounts.add(name: 'GoPay', type: AccountType.ewallet);
+    });
+
+    Future<void> update({
+      String name = 'GoPay',
+      AccountType type = AccountType.ewallet,
+      int openingBalance = 0,
+      String iconKey = 'smartphone',
+      int colorValue = 0xFF6A1B9A,
+    }) => accounts.update(
+      gopay,
+      name: name,
+      type: type,
+      openingBalance: openingBalance,
+      iconKey: iconKey,
+      colorValue: colorValue,
+    );
+
+    test('replaces every editable field', () async {
+      await update(
+        name: ' OVO ',
+        openingBalance: 75000,
+        iconKey: 'star',
+        colorValue: 0xFFAD1457,
+      );
+      final ovo = (await accounts.getById(gopay))!;
+      expect(
+        (ovo.name, ovo.type, ovo.openingBalance, ovo.iconKey, ovo.colorValue),
+        ('OVO', AccountType.ewallet, 75000, 'star', 0xFFAD1457),
+      );
+      // Its place and archived state are untouched.
+      expect((ovo.sortOrder, ovo.isArchived), (2, false));
+    });
+
+    test('keeping its own name is fine; taking another\'s is not', () async {
+      await update(iconKey: 'star');
+      await expectLater(
+        update(name: 'Cash'),
+        throwsA(isA<ValidationException>()),
+      );
+      await expectLater(
+        update(name: '  '),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+
+    test('a non-credit opening balance can\'t be below 0', () async {
+      await expectLater(
+        update(openingBalance: -5000),
+        throwsA(isA<ValidationException>()),
+      );
+      await update(type: AccountType.credit, openingBalance: -5000);
+      expect((await balances())['GoPay'], -5000);
+    });
+
+    test('a missing account is reported', () async {
+      await expectLater(
+        accounts.update(
+          999,
+          name: 'Ghost',
+          type: AccountType.cash,
+          openingBalance: 0,
+          iconKey: 'star',
+          colorValue: 0xFF455A64,
+        ),
+        throwsA(isA<ValidationException>()),
+      );
+    });
+  });
+
+  test('reorder saves the new order', () async {
+    final cash = await cashAccountId(db);
+    final bca = await bcaAccountId(db);
+    final gopay = await accounts.add(name: 'GoPay', type: AccountType.ewallet);
+    await accounts.reorder([gopay, cash, bca]);
+    expect((await accounts.getAll()).map((a) => a.name), [
+      'GoPay',
+      'Cash',
+      'BCA',
+    ]);
+    // Balances (Portfolio) follow the same order.
+    expect((await balances()).keys, ['GoPay', 'Cash', 'BCA']);
+  });
+
+  group('archive', () {
+    test('works at any balance and can be undone', () async {
+      final bca = await bcaAccountId(db);
+      await accounts.update(
+        bca,
+        name: 'BCA',
+        type: AccountType.bank,
+        openingBalance: 5000,
+        iconKey: 'account_balance',
+        colorValue: 0xFF1565C0,
+      );
+      await accounts.setArchived(bca, archived: true);
+      expect(await balances(), {'Cash': 0});
+      await accounts.setArchived(bca, archived: false);
+      expect(await balances(), {'Cash': 0, 'BCA': 5000});
+    });
+
+    test('the last active account can\'t be archived', () async {
+      final cash = await cashAccountId(db);
+      final bca = await bcaAccountId(db);
+      await accounts.setArchived(bca, archived: true);
+      await expectLater(
+        accounts.setArchived(cash, archived: true),
+        throwsA(isA<ValidationException>()),
+      );
+      expect((await accounts.getAll()).map((a) => a.name), ['Cash']);
     });
   });
 

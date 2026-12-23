@@ -209,8 +209,8 @@ void main() {
   test('balances include every visible account', () async {
     final balances = await valueOf(accountBalancesProvider);
     expect(balances.map((b) => (b.account.name, b.balance)), [
-      ('Cash', 0),
-      ('BCA', 0),
+      ('Cash', testOpeningBalance),
+      ('BCA', testOpeningBalance),
     ]);
   });
 }

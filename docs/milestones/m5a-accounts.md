@@ -1,6 +1,6 @@
 # M5a: Accounts
 
-> **Status: planning.** Questions answered (below); mockups next.
+> **Status: in progress.** Questions answered (below); mockups approved by the owner (2026-12-23); the data layer is done; the screens are next.
 
 **Goal:** the owner manages the accounts in the app (add, edit, reorder, archive) instead of relying on the seeded Cash and BCA (D21), can add a **credit card** account, and the M3 bug is fixed: only a credit account may go below Rp 0. M5 is split in two at the owner's request; categories and budgets follow in M5b (`m5b-categories-budgets`).
 
@@ -46,11 +46,11 @@ The owner took every recommended option (2026-12-22):
 ## Tasks
 
 - [x] Ask the open questions; record the answers under "Decided"
-- [ ] Mockups (HTML, on the existing canvas) light and dark: Portfolio with the gear; Settings; Settings › Accounts (list, reorder, archived); the account form (new, edit, credit card) with icon and colour pickers; the archive confirmation; the blocked save; the delete warning
-- [ ] `AccountType.credit` with its label, default icon and colour; new icons in `app_icons.dart`
-- [ ] `AccountRepository`: update (name, type, opening balance, icon, colour), reorder, archive and restore rules, with tests
-- [ ] Balance guard: plain-Dart rule + a check inside each write's SQL transaction (it rolls back on failure), for transactions, transfers (amount + fee) and account edits, with tests
-- [ ] Delete preview: which accounts a delete would push below Rp 0, single and multi-delete, with tests
+- [x] Mockups (HTML, on the existing canvas, page "M5a Accounts · Monochrome") light and dark: Portfolio with the gear; Settings; Settings › Accounts (list, reorder, archived); the account form (new, edit, credit card) with icon and colour pickers; the archive confirmation; the blocked save; the delete warning. Approved by the owner.
+- [x] `AccountType.credit` with its label, default icon and colour; new icons in `app_icons.dart`; the form's icon and colour lists (`account_style.dart`)
+- [x] `AccountRepository`: update (name, type, opening balance, icon, colour), reorder, archive and restore rules, with tests
+- [x] Balance guard: plain-Dart rule (`balance_rule.dart`) + `BalanceGuard`, which reads every balance before and after the write in the same SQL transaction and throws (rolling back) on failure, for transactions, transfers (amount + fee) and account edits, with tests. Test databases now start Cash and BCA at Rp 10.000.000 (`openTestDatabase`), so older tests can still spend.
+- [x] Delete preview (`EntryDeleter.shortfalls`): which accounts a delete would push below Rp 0, single and multi-delete, with tests
 - [ ] Settings screen + route + widget tests
 - [ ] Settings › Accounts (list, reorder, archived, restore) + widget tests
 - [ ] Account form screen + icon and colour pickers + widget tests

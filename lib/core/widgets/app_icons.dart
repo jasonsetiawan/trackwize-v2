@@ -28,6 +28,11 @@ const Map<String, IconData> _icons = {
   // Accounts.
   'account_balance_wallet': Icons.account_balance_wallet_outlined,
   'smartphone': Icons.smartphone_rounded,
+  'credit_card': Icons.credit_card_rounded,
+  'toll': Icons.toll_outlined,
+  'savings': Icons.savings_outlined,
+  'work': Icons.work_outline_rounded,
+  'shopping_bag': Icons.shopping_bag_outlined,
 };
 
 /// The icon for a stored [key], or a neutral one if the key is unknown.

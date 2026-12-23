@@ -61,7 +61,7 @@ List<BalanceShare> balanceShares(Iterable<AccountBalance> balances) {
 String formatSharePercent(BalanceShare share) => formatPercent(share.percent);
 
 /// The account type as shown under an account's name: "Cash", "Bank",
-/// "E-wallet".
+/// "E-wallet", "Credit card".
 //
 // Flutter (Dart): an extension adds members to a type you don't own, like a
 // Rust trait implemented for a foreign type. The enum stays a plain database
@@ -71,5 +71,6 @@ extension AccountTypeLabel on AccountType {
     AccountType.cash => 'Cash',
     AccountType.bank => 'Bank',
     AccountType.ewallet => 'E-wallet',
+    AccountType.credit => 'Credit card',
   };
 }

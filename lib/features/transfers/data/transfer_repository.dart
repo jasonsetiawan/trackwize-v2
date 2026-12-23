@@ -4,6 +4,7 @@ import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/core/db/database_provider.dart';
 import 'package:trackwize/core/errors/validation_exception.dart';
 import 'package:trackwize/core/time/month.dart';
+import 'package:trackwize/features/accounts/data/balance_guard.dart';
 
 final transferRepositoryProvider = Provider<TransferRepository>(
   (ref) => TransferRepository(ref.watch(appDatabaseProvider)),
@@ -16,10 +17,15 @@ final transferRepositoryProvider = Provider<TransferRepository>(
 /// saved as a linked expense in the Fees category, taken from the sending
 /// account. Every change to a transfer updates that expense in the same SQL
 /// transaction, so the two can't get out of sync.
+///
+/// Adding and editing go through the balance guard: a transfer whose amount
+/// plus fee would leave a non-credit sending account below Rp 0 throws
+/// `InsufficientBalanceException` and changes nothing.
 class TransferRepository {
-  TransferRepository(this._db);
+  TransferRepository(this._db) : _guard = BalanceGuard(_db);
 
   final AppDatabase _db;
+  final BalanceGuard _guard;
 
   /// The month's transfers, newest first.
   Stream<List<Transfer>> watchMonth(Month month) {
@@ -50,7 +56,7 @@ class TransferRepository {
     String? note,
   }) async {
     _validate(amount, fee, fromAccountId, toAccountId);
-    return _db.transaction(() async {
+    return _guard.run(() async {
       final feeTransactionId = fee > 0
           ? await _insertFee(fee, fromAccountId, occurredAt)
           : null;
@@ -82,7 +88,7 @@ class TransferRepository {
     String? note,
   }) async {
     _validate(amount, fee, fromAccountId, toAccountId);
-    return _db.transaction(() async {
+    return _guard.run(() async {
       final old = await getById(id);
       if (old == null) {
         throw ValidationException('Transfer $id no longer exists.');
