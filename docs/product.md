@@ -28,18 +28,20 @@ See [roadmap.md](roadmap.md) for status.
 
 - **MVP (M0–M6):**
   - manual entry of income and expenses
-  - accounts (cash, bank, e-wallet) with live balances, and transfers between them. A transfer is never income or spending; its fee is (D16).
+  - accounts (cash, bank, e-wallet, credit card) with live balances, and transfers between them. A transfer is never income or spending; its fee is (D16).
   - categories, with optional budgets
   - the monthly report with charts
   - CSV export
   - JSON backup and restore
 - **Later:**
   - M7: receipt photo OCR, on-device, producing a prefilled form
-  - M8: capture from bank and e-wallet notifications, via a review queue (nothing is saved without confirmation)
+  - M7b: assets (USD deposito, digital gold, mutual funds) held in units and valued in rupiah at a price the owner updates. No investments before then, so none in the MVP.
+  - M8: AI entry, where a sentence such as "Fried chicken for dinner 15000 cash" becomes a transaction (Gemini)
+  - M9: capture from bank and e-wallet notifications, via a review queue (nothing is saved without confirmation)
 
 ## Constraints
 
-- **Offline-first and private.** All data stays in a local SQLite database on the phone. No network calls for app features. Backup is a file the user moves themselves.
+- **Offline-first and private.** All data stays in a local SQLite database on the phone. No network calls for app features. Backup is a file the user moves themselves. (M7b's automatic prices and M8's AI entry would each need an exception, decided in that milestone.)
 - **Single currency: IDR.** Stored as integer rupiah and shown as `Rp 1.250.000`.
 - **Android first.** Other platforms are not planned. Don't add iOS, web or desktop folders.
 - **Locale:** Indonesia (`id_ID`) for number and date formatting. The UI language is English for now.
@@ -47,7 +49,6 @@ See [roadmap.md](roadmap.md) for status.
 ## Non-goals (don't build unless the roadmap changes)
 
 - Cloud sync, user accounts, multi-device
-- Multi-currency or exchange rates
-- Investment or portfolio tracking
-- Bank API integrations (notification capture in M8 is the only automatic input)
+- Multi-currency or exchange rates, and investment or portfolio tracking, until M7b (assets)
+- Bank API integrations (AI entry in M8 and notification capture in M9 are the planned automatic inputs)
 - Ads, analytics, telemetry

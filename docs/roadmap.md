@@ -19,7 +19,9 @@ A phase's PR sets its own row to ✅ in its last commit, so the status is right 
 | M5b | `m5b-categories-budgets` | Mockup first. Category management (add, rename, archive, icon and colour), optional monthly budgets per category with progress (schema v3, hand-written migration, D20). | ⏳ |
 | M6 | `m6-backup-export` | CSV export, JSON backup and restore. Then **v2.0.0 release** (`develop` → `main`). | ⏳ |
 | M7 | `m7-receipt-ocr` | On-device receipt OCR (ML Kit) → prefilled form, `source=ocr` | 💤 |
-| M8 | `m8-notification-capture` | Bank/e-wallet notification listener, a parser per app, review queue, `/security-review` | 💤 |
+| M7b | `m7b-assets` | Mockup first. Assets held in units, valued in rupiah: **value = quantity × price per unit**. Examples: a USD deposito (1.000 USD; interest adds USD, the rate moves), digital gold (2 grams; only buying or selling changes it), a Bibit fund (units; the price per unit, NAB, moves), a rupiah deposito (price always 1). The owner updates prices by hand first; a price change moves the value and the total, but is never income, spending or a transaction. To plan then: buying and selling (rupiah out, units in), interest, storing quantities as whole numbers of small units (never `double`, D3), automatic prices later (needs network, D2). Changes two non-goals in [product.md](product.md). | 💤 |
+| M8 | `m8-ai-entry` | Type a sentence, get an entry: "Fried chicken for dinner 15000 cash" → an expense of Rp 15.000 from Cash, in a food category, dated today. Uses Gemini (an API key with paid tokens, or through MCP). To plan then: whether it opens a prefilled form or saves directly, a `source` value for it (stored by name, D5, so no migration) with the sentence kept in `rawPayload`, and the network call and sending the text to Google (D2, product.md constraints). | 💤 |
+| M9 | `m9-notification-capture` | Bank/e-wallet notification listener, a parser per app, review queue, `/security-review` | 💤 |
 
 ## Open decisions
 
