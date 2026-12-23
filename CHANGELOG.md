@@ -41,11 +41,13 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
   - a month with no spending says "Nothing to report yet"
 - `fl_chart` for the Tracker's charts.
 - A credit card account type: its balance is what's owed, shown negative, and it lowers the total. Paying the bill is a transfer from the bank.
+- A receivable account type, for money someone owes you: lending is a transfer into it, being paid back a transfer out. It counts in the total. Its handshake icon takes Star's place in the icon grid.
 - Account data for M5a's screens: editing an account (name, type, opening balance, icon, colour), saving a new order, and archive rules (any balance; never the last active account). The account form's 12 icons and 10 colours.
 - A delete preview: which accounts deleting one or several entries would push below Rp 0, for the delete sheet's warning.
 - Settings, from a gear on Portfolio: Manage › Accounts ("2 active · 1 archived") and About (the app's version).
 - Settings › Accounts: every active account with its type and balance; drag ≡ to change the order used everywhere; Add account; an Archived (N) section with Restore.
-- The account form (add and edit): name, type, opening balance (or "Amount owed" for a credit card), 12 icons and 10 colours, with a live preview. A new account takes its type's icon and colour until you pick others. Archive is the button at the top right, with a confirmation that says what the account still holds. Tapping an account on Portfolio opens its form.
+- The account form (add and edit): name, type, opening balance (or "Amount owed" for a credit card), 12 icons and 20 colours, with a live preview. Every colour keeps the badge's white icon readable (a test checks contrast ≥ 3:1). A new account takes its type's icon and colour until you pick others. A saved account's opening balance is locked: tapping it, or its Change button, first asks, saying what the account shows now and that every balance since moves with it. Archive is the button at the top right, with a confirmation that says what the account still holds. Tapping an account on Portfolio opens its form.
+- Transfers: a swap button between From and To reverses the transfer, keeping the amount and fee. Picking for one side the account the other side has swaps the two, so a transfer can't name the same account twice.
 - Portfolio says what's owed on credit cards under the total ("After Rp 2.350.000 owed on BCA Card").
 - A blocked save says why, under the amount and in the snack bar ("Cash only has Rp 257.000. Lower the amount or pick another account."), and outlines the account in red.
 - The delete sheet warns, one line per account, when a delete would leave an account below Rp 0 ("BCA would go to -Rp 1.250.000"), for one entry or several.

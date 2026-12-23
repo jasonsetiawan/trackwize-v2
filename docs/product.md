@@ -28,7 +28,7 @@ See [roadmap.md](roadmap.md) for status.
 
 - **MVP (M0–M6):**
   - manual entry of income and expenses
-  - accounts (cash, bank, e-wallet, credit card) with live balances, and transfers between them. A transfer is never income or spending; its fee is (D16).
+  - accounts (cash, bank, e-wallet, credit card, receivable) with live balances, and transfers between them. A transfer is never income or spending; its fee is (D16).
   - categories, with optional budgets
   - the monthly report with charts
   - CSV export

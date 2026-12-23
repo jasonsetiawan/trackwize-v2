@@ -33,6 +33,7 @@ const Map<String, IconData> _icons = {
   'savings': Icons.savings_outlined,
   'work': Icons.work_outline_rounded,
   'shopping_bag': Icons.shopping_bag_outlined,
+  'handshake': Icons.handshake_outlined,
 };
 
 /// The icon for a stored [key], or a neutral one if the key is unknown.

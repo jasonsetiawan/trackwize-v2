@@ -27,6 +27,12 @@ The owner took every recommended option (2026-12-22):
 6. **Same guard on account edits:** a non-credit account's opening balance can't be negative, and lowering it so the balance would go below Rp 0 is blocked. Changing a credit card to another type is blocked while its balance is below Rp 0.
 7. **Archiving at any balance, with a warning:** from the edit form. If the balance isn't Rp 0 the confirmation says so: "BCA still holds Rp 5.000. Archived accounts don't count in your total." An archived account leaves the pickers, Portfolio's grid and the total; its old entries still show its name. It can be restored from Archived (N). The last active account can't be archived.
 8. **Reordering:** drag to reorder in Settings › Accounts (`ReorderableListView`). Portfolio and the pickers follow that order.
+9. **Receivable** (added by the owner on 2026-12-23, after the mockups were approved): a fifth type for money someone owes you. Lending is a transfer into it; being paid back is a transfer out; a loan never repaid is an expense from it. It counts in the total and, like every non-credit type, can't go below Rp 0. The form's field is "Owed to you". Its icon (a handshake) replaces Star in the icon grid, and its colour is Teal. The type pills become five (two per row, the last one half width). What you owe someone else is a payable and works like the credit card.
+10. **Fine-tuning after the first smoke test** (the owner, 2026-12-24; described in words, not mocked up, as each is a small change to an approved screen):
+    - **Swap on transfers:** a round ⇅ button over the gap between the From and To cards reverses the transfer; the amount and fee stay.
+    - **No same-account transfers in the form:** picking for one side the account the other side has swaps the two (From Cash, To BCA, then To = Cash gives BCA → Cash). The repository still refuses the same account twice.
+    - **The opening balance is locked when editing:** a slip of the finger on Portfolio's card could quietly rewrite every balance. The field is read-only with a 🔒 Change button; tapping either asks first ("Cash shows Rp 1.200.000 now. Changing the opening balance moves that, and every balance since…"). A new account's field isn't locked.
+    - **20 curated colours instead of a free picker:** a free picker would allow pale colours that hide the white badge icon, and near-duplicates. Each colour passes a contrast test (≥ 3:1 against white, WCAG's level for icons). Amber failed it (1.9:1) and became Gold. Colours are stored as full ARGB, so a free picker could come later without a migration.
 
 ## Scope
 
@@ -34,7 +40,7 @@ The owner took every recommended option (2026-12-22):
   - a Settings screen (gear on Portfolio's header) with an Accounts row
   - Settings › Accounts: the list, drag to reorder, Add account, Archived (N) with restore
   - the account form (add and edit), with icon and colour pickers; Portfolio's cards open it
-  - the `credit` account type (stored by name, so no migration; it gets its own label, default icon and colour)
+  - the `credit` and `receivable` account types (stored by name, so no migration; each gets its own label, default icon and colour)
   - the balance guard in `TransactionRepository`, `TransferRepository` and `AccountRepository`, checked inside the same SQL transaction as the write
   - the delete sheet's balance warning
 - **Out:**
@@ -57,8 +63,12 @@ The owner took every recommended option (2026-12-22):
 - [x] Portfolio: gear, tap a card to edit, the "owed on credit cards" line + widget tests
 - [x] Entry form: blocked-save message (D24) + widget tests
 - [x] Delete sheet: balance warning + widget tests
-- [ ] Phone: smoke test on the Pixel 9 Pro
+- [x] Phone: first smoke test on the Pixel 9 Pro
 - [ ] Phone: the owner fine-tunes
+  - [x] Transfer swap button, and picking the other side's account swaps them, + tests
+  - [x] Opening balance locked behind Change when editing, + tests
+  - [x] 20 curated colours with a contrast test
+  - [ ] Phone check of the fine-tuning
 - [ ] Decisions added to `docs/decisions.md`
 - [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 

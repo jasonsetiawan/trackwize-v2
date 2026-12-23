@@ -219,7 +219,8 @@ void main() {
     await tester.enterText(descriptionField(), 'ATM withdrawal');
     await tester.enterText(find.byKey(const ValueKey('fee')), '2500');
 
-    // Starts Cash → BCA; turn it around.
+    // Starts Cash → BCA. Picking BCA as From, which To already has,
+    // swaps the two instead of holding BCA twice.
     await tester.tap(find.byKey(const ValueKey('from-account')));
     await tester.pumpAndSettle();
     await pickInSheet(tester, 'BCA');
@@ -227,19 +228,35 @@ void main() {
       find.text('Saved as a Fees expense from BCA, shown inside the transfer.'),
       findsOneWidget,
     );
-    // Both sides are BCA now: Save refuses.
-    await tapText(tester, 'Save');
-    expect(inForm(find.text('Pick two different accounts')), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('to-account')));
-    await tester.pumpAndSettle();
-    await pickInSheet(tester, 'Cash');
-    expect(inForm(find.text('Pick two different accounts')), findsNothing);
     await tapText(tester, 'Save');
 
     expect(find.text('BCA → Cash'), findsOneWidget);
     expect(find.text('+ Rp 2.500 fee'), findsOneWidget);
     expect(find.text('Rp 2.500'), findsOneWidget); // Spent: just the fee.
+  });
+
+  testWidgetsWithDb('the swap button reverses a transfer', (tester, db) async {
+    await startApp(tester, db);
+    await openNewEntry(tester);
+    await tapText(tester, 'Transfer');
+    await tester.enterText(amountField(), '300000');
+    await tester.enterText(find.byKey(const ValueKey('fee')), '1000');
+
+    Finder side(String k, String name) =>
+        find.descendant(of: find.byKey(ValueKey(k)), matching: find.text(name));
+    expect(side('from-account', 'Cash'), findsOneWidget);
+    expect(side('to-account', 'BCA'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Swap From and To'));
+    await tester.pumpAndSettle();
+    expect(side('from-account', 'BCA'), findsOneWidget);
+    expect(side('to-account', 'Cash'), findsOneWidget);
+    // The amount and fee stay.
+    expect(find.text('300.000'), findsOneWidget);
+    expect(find.text('1.000'), findsOneWidget);
+
+    await tapText(tester, 'Save');
+    expect(find.text('BCA → Cash'), findsOneWidget);
   });
 
   testWidgetsWithDb('tapping a row edits it; it stays a transaction', (

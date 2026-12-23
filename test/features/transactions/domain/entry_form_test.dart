@@ -55,6 +55,45 @@ void main() {
     });
   });
 
+  group('pickTransferAccount', () {
+    test('a different account just takes that side', () {
+      expect(pickTransferAccount(from: 1, to: 2, picked: 3, forFrom: true), (
+        from: 3,
+        to: 2,
+      ));
+      expect(pickTransferAccount(from: 1, to: 2, picked: 3, forFrom: false), (
+        from: 1,
+        to: 3,
+      ));
+    });
+
+    test("the other side's account swaps the two", () {
+      // From Cash (1), To BCA (2); To = Cash gives BCA → Cash.
+      expect(pickTransferAccount(from: 1, to: 2, picked: 1, forFrom: false), (
+        from: 2,
+        to: 1,
+      ));
+      expect(pickTransferAccount(from: 1, to: 2, picked: 2, forFrom: true), (
+        from: 2,
+        to: 1,
+      ));
+    });
+
+    test('picking the same side again changes nothing', () {
+      expect(pickTransferAccount(from: 1, to: 2, picked: 1, forFrom: true), (
+        from: 1,
+        to: 2,
+      ));
+    });
+
+    test('an empty side stays empty when the other is swapped into it', () {
+      expect(pickTransferAccount(from: null, to: 2, picked: 2, forFrom: true), (
+        from: 2,
+        to: null,
+      ));
+    });
+  });
+
   group('EntryErrors.summary', () {
     test('one problem is its own message', () {
       expect(

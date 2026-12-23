@@ -172,6 +172,30 @@ void main() {
       expect(find.text('Edit account'), findsOneWidget);
       expect(find.text('10.000.000'), findsOneWidget);
 
+      // The opening balance is locked: tapping it asks first.
+      bool locked() =>
+          tester.widget<TextField>(key('opening-balance')).readOnly;
+      expect(locked(), isTrue);
+      await tap(tester, key('opening-balance'));
+      expect(find.text('Change the opening balance?'), findsOneWidget);
+      expect(
+        find.textContaining('Cash shows Rp 1.000.000 now.'),
+        findsOneWidget,
+      );
+      await tap(tester, find.text('Cancel'));
+      expect(locked(), isTrue);
+      // The Change button asks too; confirming unlocks it.
+      await tap(tester, key('change-opening'));
+      await tap(
+        tester,
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text('Change'),
+        ),
+      );
+      expect(locked(), isFalse);
+      expect(key('change-opening'), findsNothing);
+
       await tester.enterText(key('opening-balance'), '5000000');
       await tap(tester, key('save-account'));
       expect(
