@@ -9,7 +9,7 @@ void main() {
 
   // Flutter: `setUp`/`tearDown` run before/after every test in the file,
   // like pytest fixtures. Each test gets its own empty in-memory database.
-  setUp(() => db = openTestDatabase());
+  setUp(() => db = openTestDatabase(openingBalance: 0));
   tearDown(() => db.close());
 
   test('seeds the default categories in order', () async {

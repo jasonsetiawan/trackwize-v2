@@ -8,15 +8,22 @@ enum AccountType {
   // constructor below.
   cash('account_balance_wallet', 0xFF2E7D32),
   bank('account_balance', 0xFF1565C0),
-  ewallet('smartphone', 0xFF6A1B9A);
+  ewallet('smartphone', 0xFF6A1B9A),
+
+  /// A credit card. Its balance is what's owed, so it is usually negative.
+  credit('credit_card', 0xFFEF6C00);
 
   const AccountType(this.defaultIconKey, this.defaultColorValue);
 
-  /// Icon a new account of this type starts with (user-changeable in M5).
+  /// Icon a new account of this type starts with (the owner can change it).
   final String defaultIconKey;
 
   /// ARGB colour a new account of this type starts with.
   final int defaultColorValue;
+
+  /// Whether the balance may go below Rp 0. Only a credit card's may: for
+  /// every other type, a negative balance means an entry is missing.
+  bool get mayGoNegative => this == AccountType.credit;
 }
 
 /// Whether money comes in or goes out. Used by categories and transactions.

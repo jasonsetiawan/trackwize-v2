@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/core/errors/validation_exception.dart';
@@ -23,7 +24,11 @@ void main() {
     ewallet = await db
         .into(db.accounts)
         .insert(
-          AccountsCompanion.insert(name: 'GoPay', type: AccountType.ewallet),
+          AccountsCompanion.insert(
+            name: 'GoPay',
+            type: AccountType.ewallet,
+            openingBalance: const Value(testOpeningBalance),
+          ),
         );
     fees = await categoryId(db, 'Fees');
   });

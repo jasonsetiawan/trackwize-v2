@@ -83,6 +83,7 @@ void main() {
     expect(AccountType.cash.label, 'Cash');
     expect(AccountType.bank.label, 'Bank');
     expect(AccountType.ewallet.label, 'E-wallet');
+    expect(AccountType.credit.label, 'Credit card');
   });
 
   test('totalBalance sums every account, overdrawn included', () {

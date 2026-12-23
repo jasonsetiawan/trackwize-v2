@@ -4,6 +4,7 @@ import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/core/db/database_provider.dart';
 import 'package:trackwize/core/errors/validation_exception.dart';
 import 'package:trackwize/core/time/month.dart';
+import 'package:trackwize/features/accounts/data/balance_guard.dart';
 
 final transactionRepositoryProvider = Provider<TransactionRepository>(
   (ref) => TransactionRepository(ref.watch(appDatabaseProvider)),
@@ -12,11 +13,17 @@ final transactionRepositoryProvider = Provider<TransactionRepository>(
 /// Reads and writes income and expense transactions.
 ///
 /// A transaction's `kind` always comes from its category, so callers can't
-/// file an expense under an income category.
+/// file an expense under an income category. Adding and editing go through
+/// the balance guard: a save that would leave a non-credit account below
+/// Rp 0 throws `InsufficientBalanceException` and changes nothing. Deleting
+/// doesn't (the delete sheet warns instead, see `EntryDeleter.shortfalls`).
 class TransactionRepository {
-  TransactionRepository(this._db);
+  // Flutter (Dart): `: _guard = ...` is an initializer list, run before the
+  // body, like a C++ constructor's member initializer list.
+  TransactionRepository(this._db) : _guard = BalanceGuard(_db);
 
   final AppDatabase _db;
+  final BalanceGuard _guard;
 
   /// The month's transactions, newest first.
   Stream<List<Transaction>> watchMonth(Month month) {
@@ -75,21 +82,23 @@ class TransactionRepository {
     String? rawPayload,
   }) async {
     _checkAmount(amount);
-    final category = await _category(categoryId);
-    return _db
-        .into(_db.transactions)
-        .insert(
-          TransactionsCompanion.insert(
-            amount: amount,
-            kind: category.kind,
-            accountId: accountId,
-            categoryId: categoryId,
-            occurredAt: occurredAt,
-            note: Value(_clean(note)),
-            source: Value(source),
-            rawPayload: Value(rawPayload),
-          ),
-        );
+    return _guard.run(() async {
+      final category = await _category(categoryId);
+      return _db
+          .into(_db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              amount: amount,
+              kind: category.kind,
+              accountId: accountId,
+              categoryId: categoryId,
+              occurredAt: occurredAt,
+              note: Value(_clean(note)),
+              source: Value(source),
+              rawPayload: Value(rawPayload),
+            ),
+          );
+    });
   }
 
   /// Replaces the editable fields of transaction [id]. Its source and raw
@@ -103,9 +112,9 @@ class TransactionRepository {
     String? note,
   }) async {
     _checkAmount(amount);
-    // Flutter (drift): `transaction` runs the callback as one SQL
-    // transaction: either every statement in it commits, or none does.
-    await _db.transaction(() async {
+    // Flutter (drift): the guard runs the callback as one SQL transaction:
+    // either every statement in it commits, or none does.
+    await _guard.run(() async {
       await _checkNotTransferFee(id);
       final category = await _category(categoryId);
       final changed =

@@ -3,17 +3,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/core/db/database_provider.dart';
 import 'package:trackwize/core/errors/validation_exception.dart';
+import 'package:trackwize/features/accounts/data/balance_guard.dart';
 import 'package:trackwize/features/accounts/domain/account_balance.dart';
 
 final accountRepositoryProvider = Provider<AccountRepository>(
   (ref) => AccountRepository(ref.watch(appDatabaseProvider)),
 );
 
-/// Reads and writes accounts (cash, bank, e-wallet) and their balances.
+/// Reads and writes accounts (cash, bank, e-wallet, credit card) and their
+/// balances. Accounts are archived, never deleted (D18).
 class AccountRepository {
-  AccountRepository(this._db);
+  AccountRepository(this._db) : _guard = BalanceGuard(_db);
 
   final AppDatabase _db;
+  final BalanceGuard _guard;
 
   // Flutter (drift): `select(table)..where(...)` builds a query. `..` is the
   // cascade operator: it calls `where` on the query and evaluates to the
@@ -34,7 +37,10 @@ class AccountRepository {
 
   SimpleSelectStatement<$AccountsTable, Account> _all(bool includeArchived) {
     final query = _db.select(_db.accounts)
-      ..orderBy([(a) => OrderingTerm(expression: a.sortOrder)]);
+      ..orderBy([
+        (a) => OrderingTerm(expression: a.sortOrder),
+        (a) => OrderingTerm(expression: a.id),
+      ]);
     if (!includeArchived) {
       query.where((a) => a.isArchived.equals(false));
     }
@@ -45,22 +51,20 @@ class AccountRepository {
     _db.accounts,
   )..where((a) => a.id.equals(id))).getSingleOrNull();
 
-  /// Creates an account and returns its id.
+  /// Creates an account, last in the order, and returns its id. Its icon
+  /// and colour default to its type's (D21).
+  ///
+  /// For a credit card, [openingBalance] is what's owed, as a negative
+  /// number; any other type's can't be below Rp 0.
   Future<int> add({
     required String name,
     required AccountType type,
     int openingBalance = 0,
+    String? iconKey,
+    int? colorValue,
   }) async {
-    final trimmed = name.trim();
-    if (trimmed.isEmpty) {
-      throw const ValidationException('Account name is required.');
-    }
-    final existing = await (_db.select(
-      _db.accounts,
-    )..where((a) => a.name.equals(trimmed))).getSingleOrNull();
-    if (existing != null) {
-      throw ValidationException('An account named "$trimmed" already exists.');
-    }
+    final trimmed = await _checkName(name);
+    _checkOpeningBalance(type, openingBalance);
     // Put the new account last.
     final maxOrder = _db.accounts.sortOrder.max();
     final row = await (_db.selectOnly(
@@ -74,54 +78,98 @@ class AccountRepository {
             type: type,
             openingBalance: Value(openingBalance),
             sortOrder: Value((row.read(maxOrder) ?? -1) + 1),
-            iconKey: Value(type.defaultIconKey),
-            colorValue: Value(type.defaultColorValue),
+            iconKey: Value(iconKey ?? type.defaultIconKey),
+            colorValue: Value(colorValue ?? type.defaultColorValue),
           ),
         );
   }
 
-  /// Hides an account from pickers. Accounts are never deleted, because
-  /// their transactions must stay in the history.
-  Future<void> setArchived(int id, {required bool archived}) =>
-      (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(
+  /// Replaces account [id]'s editable fields.
+  ///
+  /// Throws `InsufficientBalanceException` (and changes nothing) when the
+  /// new type or opening balance would leave the account below what the
+  /// balance rule allows: lowering a bank's opening balance past what was
+  /// spent from it, or turning a card that's still owed into a bank.
+  Future<void> update(
+    int id, {
+    required String name,
+    required AccountType type,
+    required int openingBalance,
+    required String iconKey,
+    required int colorValue,
+  }) async {
+    final trimmed = await _checkName(name, exceptId: id);
+    _checkOpeningBalance(type, openingBalance);
+    await _guard.run(() async {
+      final changed =
+          await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(
+            AccountsCompanion(
+              name: Value(trimmed),
+              type: Value(type),
+              openingBalance: Value(openingBalance),
+              iconKey: Value(iconKey),
+              colorValue: Value(colorValue),
+            ),
+          );
+      if (changed == 0) {
+        throw ValidationException('Account $id no longer exists.');
+      }
+    });
+  }
+
+  /// Saves a new display order: [ids] from first to last. Accounts not in
+  /// [ids] (such as archived ones) keep their place after them.
+  Future<void> reorder(List<int> ids) => _db.transaction(() async {
+    for (final (index, id) in ids.indexed) {
+      await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(
+        AccountsCompanion(sortOrder: Value(index)),
+      );
+    }
+  });
+
+  /// Archives or restores an account. Archived accounts leave the pickers,
+  /// Portfolio and the total; their entries keep showing their name. They
+  /// can be archived at any balance, but the last active account can't be.
+  Future<void> setArchived(int id, {required bool archived}) => _db.transaction(
+    () async {
+      if (archived) {
+        final others =
+            await (_db.select(_db.accounts)..where(
+                  (a) => a.isArchived.equals(false) & a.id.equals(id).not(),
+                ))
+                .get();
+        if (others.isEmpty) {
+          throw const ValidationException('Keep at least one active account.');
+        }
+      }
+      await (_db.update(_db.accounts)..where((a) => a.id.equals(id))).write(
         AccountsCompanion(isArchived: Value(archived)),
       );
+    },
+  );
 
   /// Every account with its current balance, updated live.
-  Stream<List<AccountBalance>> watchBalances({bool includeArchived = false}) {
-    // Plain SQL is clearer than drift's Dart query builder for correlated
-    // subqueries. `readsFrom` tells drift which tables to watch, so the
-    // stream re-runs when any of them changes.
-    return _db
-        .customSelect(
-          '''
-SELECT a.*,
-  a.opening_balance
-  + COALESCE((SELECT SUM(CASE WHEN t.kind = 'income' THEN t.amount
-                              ELSE -t.amount END)
-              FROM transactions t WHERE t.account_id = a.id), 0)
-  + COALESCE((SELECT SUM(tr.amount) FROM transfers tr
-              WHERE tr.to_account_id = a.id), 0)
-  - COALESCE((SELECT SUM(tr.amount) FROM transfers tr
-              WHERE tr.from_account_id = a.id), 0)
-  AS balance
-FROM accounts a
-WHERE ?1 OR a.is_archived = 0
-ORDER BY a.sort_order, a.id
-''',
-          variables: [Variable.withBool(includeArchived)],
-          readsFrom: {_db.accounts, _db.transactions, _db.transfers},
-        )
-        .watch()
-        .map(
-          (rows) => [
-            for (final row in rows)
-              AccountBalance(
-                // Turns the raw SQL row into the generated `Account` class.
-                account: _db.accounts.map(row.data),
-                balance: row.read<int>('balance'),
-              ),
-          ],
-        );
+  Stream<List<AccountBalance>> watchBalances({bool includeArchived = false}) =>
+      selectBalances(_db, includeArchived: includeArchived).watch();
+
+  /// The trimmed [name], if it's not blank and no other account has it.
+  Future<String> _checkName(String name, {int? exceptId}) async {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) {
+      throw const ValidationException('Account name is required.');
+    }
+    final existing = await (_db.select(
+      _db.accounts,
+    )..where((a) => a.name.equals(trimmed))).getSingleOrNull();
+    if (existing != null && existing.id != exceptId) {
+      throw ValidationException('An account named "$trimmed" already exists.');
+    }
+    return trimmed;
+  }
+}
+
+void _checkOpeningBalance(AccountType type, int openingBalance) {
+  if (!type.mayGoNegative && openingBalance < 0) {
+    throw const ValidationException('Opening balance can’t be below Rp 0.');
   }
 }

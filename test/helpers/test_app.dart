@@ -22,7 +22,8 @@ List<Override> testOverrides(AppDatabase db) => [
   clockProvider.overrideWithValue(() => testNow),
 ];
 
-/// A widget test with a fresh in-memory database, passed to [body].
+/// A widget test with a fresh in-memory database, passed to [body]. Its
+/// seeded accounts start with [openingBalance] (see `openTestDatabase`).
 ///
 /// Afterwards it removes the widgets and closes the database.
 /// Text cursors don't blink (see below). Drift closes
@@ -30,13 +31,14 @@ List<Override> testOverrides(AppDatabase db) => [
 /// with a timer still pending.
 void testWidgetsWithDb(
   String description,
-  Future<void> Function(WidgetTester tester, AppDatabase db) body,
-) {
+  Future<void> Function(WidgetTester tester, AppDatabase db) body, {
+  int openingBalance = testOpeningBalance,
+}) {
   testWidgets(description, (tester) async {
     // A focused field's cursor blinks forever, so `pumpAndSettle` would
     // never see the screen settle. Tests use a steady cursor instead.
     EditableText.debugDeterministicCursor = true;
-    final db = openTestDatabase();
+    final db = openTestDatabase(openingBalance: openingBalance);
     await body(tester, db);
     await tester.pumpWidget(const SizedBox.shrink());
     // Flutter (testing): widget tests run on a fake clock, and a timer only

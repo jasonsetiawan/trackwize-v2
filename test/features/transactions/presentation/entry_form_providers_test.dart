@@ -68,7 +68,11 @@ void main() {
     test('skips a last-used account that is now archived', () async {
       final old = await container
           .read(accountRepositoryProvider)
-          .add(name: 'GoPay', type: AccountType.ewallet);
+          .add(
+            name: 'GoPay',
+            type: AccountType.ewallet,
+            openingBalance: testOpeningBalance,
+          );
       await addSnack(old);
       await container
           .read(accountRepositoryProvider)
