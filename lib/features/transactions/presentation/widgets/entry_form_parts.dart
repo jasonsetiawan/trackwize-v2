@@ -253,6 +253,7 @@ class PillChip extends StatelessWidget {
     required this.leading,
     required this.label,
     required this.onTap,
+    this.problem = false,
     super.key,
   });
 
@@ -260,11 +261,19 @@ class PillChip extends StatelessWidget {
   final String label;
   final VoidCallback onTap;
 
+  /// Outlined in red: the account a blocked save would leave short.
+  final bool problem;
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainer,
-      shape: const StadiumBorder(),
+      color: scheme.surfaceContainer,
+      shape: StadiumBorder(
+        side: problem
+            ? BorderSide(color: scheme.error, width: 2)
+            : BorderSide.none,
+      ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -318,12 +327,16 @@ class AccountCard extends StatelessWidget {
     required this.role,
     required this.account,
     required this.onTap,
+    this.problem = false,
     super.key,
   });
 
   final String role;
   final Account? account;
   final VoidCallback onTap;
+
+  /// Outlined in red: the account a blocked save would leave short.
+  final bool problem;
 
   @override
   Widget build(BuildContext context) {
@@ -340,6 +353,9 @@ class AccountCard extends StatelessWidget {
             color: scheme.surfaceContainer,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(22),
+              side: problem
+                  ? BorderSide(color: scheme.error, width: 2)
+                  : BorderSide.none,
             ),
             clipBehavior: Clip.antiAlias,
             child: InkWell(

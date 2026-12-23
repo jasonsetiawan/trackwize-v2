@@ -13,6 +13,13 @@ final accountBalancesProvider = StreamProvider<List<AccountBalance>>(
   (ref) => ref.watch(accountRepositoryProvider).watchBalances(),
 );
 
+/// Every account with its balance, archived included (Settings › Accounts
+/// and the account form).
+final allAccountBalancesProvider = StreamProvider<List<AccountBalance>>(
+  (ref) =>
+      ref.watch(accountRepositoryProvider).watchBalances(includeArchived: true),
+);
+
 /// Accounts you can pick in the form: not archived, in display order.
 final activeAccountsProvider = StreamProvider<List<Account>>(
   (ref) => ref.watch(accountRepositoryProvider).watchAll(),
