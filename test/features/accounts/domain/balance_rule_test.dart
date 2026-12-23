@@ -28,6 +28,7 @@ void main() {
         AccountType.cash,
         AccountType.bank,
         AccountType.ewallet,
+        AccountType.receivable,
       ]) {
         expect(allowed(type, 257000, -43000), isFalse, reason: type.name);
         expect(allowed(type, 0, -1), isFalse, reason: type.name);

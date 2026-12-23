@@ -11,7 +11,11 @@ enum AccountType {
   ewallet('smartphone', 0xFF6A1B9A),
 
   /// A credit card. Its balance is what's owed, so it is usually negative.
-  credit('credit_card', 0xFFEF6C00);
+  credit('credit_card', 0xFFEF6C00),
+
+  /// Money someone owes you (a receivable). Lending is a transfer into it;
+  /// being paid back is a transfer out. It can't go below Rp 0.
+  receivable('handshake', 0xFF00838F);
 
   const AccountType(this.defaultIconKey, this.defaultColorValue);
 

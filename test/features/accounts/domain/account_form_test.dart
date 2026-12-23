@@ -40,6 +40,9 @@ void main() {
       expect(card.label, 'Amount owed');
       expect(card.help, contains('It shows as -Rp 1.200.000'));
       expect(openingFieldText(AccountType.cash, 0).label, 'Opening balance');
+      expect(openingFieldText(AccountType.receivable, 0).label, 'Owed to you');
+      // What's owed to you is stored as it's typed: positive.
+      expect(openingBalanceFor(AccountType.receivable, 500000), 500000);
     });
   });
 
@@ -82,6 +85,25 @@ void main() {
     expect(
       archiveSummary(_balance('Card', AccountType.credit, -2000)).body,
       startsWith('Card still shows -Rp 2.000.'),
+    );
+  });
+
+  test('unlocking the starting amount names it and the balance now', () {
+    final cash = openingUnlockSummary(_balance('Cash', AccountType.cash, 1000));
+    expect(cash.title, 'Change the opening balance?');
+    expect(
+      cash.body,
+      'Cash shows Rp 1.000 now. Changing the opening balance moves that, '
+      'and every balance since, by the same amount. Your entries stay as '
+      'they are.',
+    );
+    expect(
+      openingUnlockSummary(_balance('Card', AccountType.credit, -2000)).title,
+      'Change the amount owed?',
+    );
+    expect(
+      openingUnlockSummary(_balance('Budi', AccountType.receivable, 5)).title,
+      'Change the amount owed to you?',
     );
   });
 

@@ -67,6 +67,11 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     text: formatAmountInput(openingFieldAmount(_saved?.openingBalance ?? 0)),
   );
   final _nameFocus = FocusNode();
+  final _amountFocus = FocusNode();
+
+  /// A saved account's starting amount can't be typed into until the
+  /// owner confirms the change (see [openingUnlockSummary]).
+  late bool _openingLocked = _saved != null;
 
   late AccountType _type = _saved?.type ?? AccountType.cash;
   late AccountLook _look = switch (_saved) {
@@ -96,6 +101,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     _name.dispose();
     _amount.dispose();
     _nameFocus.dispose();
+    _amountFocus.dispose();
     super.dispose();
   }
 
@@ -189,6 +195,22 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     }
     if (!mounted) return;
     context.pop();
+  }
+
+  /// Asks before the starting amount can be changed, then puts the cursor
+  /// in it.
+  Future<void> _unlockOpening() async {
+    final summary = openingUnlockSummary(widget.editing!);
+    final confirmed = await showConfirmSheet(
+      context,
+      title: summary.title,
+      body: summary.body,
+      confirmLabel: 'Change',
+      icon: Icons.edit_outlined,
+    );
+    if (!confirmed || !mounted) return;
+    setState(() => _openingLocked = false);
+    _amountFocus.requestFocus();
   }
 
   Future<void> _archive() async {
@@ -306,12 +328,35 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                       child: TextField(
                         key: const ValueKey('opening-balance'),
                         controller: _amount,
+                        focusNode: _amountFocus,
+                        // Flutter: readOnly keeps the field tappable (onTap
+                        // still fires) but brings up no keyboard; `enabled:
+                        // false` would ignore taps and grey it out.
+                        readOnly: _openingLocked,
+                        onTap: _openingLocked ? _unlockOpening : null,
                         keyboardType: TextInputType.number,
                         inputFormatters: [AmountInputFormatter()],
                         style: text.bodyLarge?.copyWith(
                           fontWeight: FontWeight.w600,
+                          color: _openingLocked ? muted : null,
                         ),
-                        decoration: _pill(context, hint: '0', prefix: 'Rp '),
+                        decoration: _pill(context, hint: '0', prefix: 'Rp ')
+                            .copyWith(
+                              suffixIcon: _openingLocked
+                                  ? Padding(
+                                      padding: const EdgeInsets.only(right: 6),
+                                      child: TextButton.icon(
+                                        key: const ValueKey('change-opening'),
+                                        onPressed: _unlockOpening,
+                                        icon: const Icon(
+                                          Icons.lock_outline,
+                                          size: 18,
+                                        ),
+                                        label: const Text('Change'),
+                                      ),
+                                    )
+                                  : null,
+                            ),
                       ),
                     ),
                     _Section(
@@ -415,7 +460,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// The four types as pills, two per row; the picked one inverted.
+/// The types as pills, two per row; the picked one inverted.
 class _TypePills extends StatelessWidget {
   const _TypePills({required this.type, required this.onChanged});
 
@@ -462,6 +507,8 @@ class _TypePills extends StatelessWidget {
                     ),
                   ),
                 ),
+              // An odd last pill keeps half the width, like the others.
+              if (i + 1 == types.length) const Spacer(),
             ],
           ),
       ],

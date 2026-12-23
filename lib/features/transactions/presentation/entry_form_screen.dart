@@ -205,6 +205,25 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
     _change(() => apply(picked));
   }
 
+  /// A transfer side picked; picking the other side's account swaps them.
+  void _setTransferAccounts(int picked, {required bool forFrom}) {
+    final next = pickTransferAccount(
+      from: _fromAccountId,
+      to: _toAccountId,
+      picked: picked,
+      forFrom: forFrom,
+    );
+    _fromAccountId = next.from;
+    _toAccountId = next.to;
+  }
+
+  /// Reverses the transfer's direction; the amount and fee stay.
+  void _swapTransferAccounts() => _change(() {
+    final from = _fromAccountId;
+    _fromAccountId = _toAccountId;
+    _toAccountId = from;
+  });
+
   Future<void> _save() async {
     final errors = _validate();
     setState(() {
@@ -461,13 +480,14 @@ class _EntryFormState extends ConsumerState<_EntryForm> {
                         onPickFrom: () => _pickAccount(
                           'From account',
                           _fromAccountId,
-                          (id) => _fromAccountId = id,
+                          (id) => _setTransferAccounts(id, forFrom: true),
                         ),
                         onPickTo: () => _pickAccount(
                           'To account',
                           _toAccountId,
-                          (id) => _toAccountId = id,
+                          (id) => _setTransferAccounts(id, forFrom: false),
                         ),
+                        onSwap: _swapTransferAccounts,
                       ),
                       _FeeField(
                         controller: _fee,
@@ -773,6 +793,7 @@ class _TransferAccounts extends StatelessWidget {
     required this.error,
     required this.onPickFrom,
     required this.onPickTo,
+    required this.onSwap,
   });
 
   final Account? from;
@@ -784,31 +805,57 @@ class _TransferAccounts extends StatelessWidget {
   final VoidCallback onPickFrom;
   final VoidCallback onPickTo;
 
+  /// Reverses the transfer: From becomes To and To becomes From.
+  final VoidCallback onSwap;
+
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 10,
       children: [
-        Row(
-          spacing: 10,
+        // Flutter: a Stack paints its children on top of each other, the
+        // last one on top. The swap button sits over the gap between the
+        // cards, so they keep their full width.
+        Stack(
+          alignment: Alignment.center,
           children: [
-            Expanded(
-              child: AccountCard(
-                key: const ValueKey('from-account'),
-                role: 'From',
-                account: from,
-                problem: short != null && short == from?.id,
-                onTap: onPickFrom,
-              ),
+            Row(
+              spacing: 10,
+              children: [
+                Expanded(
+                  child: AccountCard(
+                    key: const ValueKey('from-account'),
+                    role: 'From',
+                    account: from,
+                    problem: short != null && short == from?.id,
+                    onTap: onPickFrom,
+                  ),
+                ),
+                Expanded(
+                  child: AccountCard(
+                    key: const ValueKey('to-account'),
+                    role: 'To',
+                    account: to,
+                    problem: short != null && short == to?.id,
+                    onTap: onPickTo,
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: AccountCard(
-                key: const ValueKey('to-account'),
-                role: 'To',
-                account: to,
-                problem: short != null && short == to?.id,
-                onTap: onPickTo,
+            // A ring in the page colour, so the button looks cut out of
+            // the cards' edges.
+            DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: scheme.surface, width: 4),
+              ),
+              child: IconButton.filledTonal(
+                key: const ValueKey('swap-accounts'),
+                tooltip: 'Swap From and To',
+                onPressed: onSwap,
+                icon: const Icon(Icons.swap_horiz_rounded),
               ),
             ),
           ],

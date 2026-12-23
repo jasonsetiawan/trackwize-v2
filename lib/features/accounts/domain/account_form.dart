@@ -15,21 +15,50 @@ int openingBalanceFor(AccountType type, int fieldAmount) =>
     type.mayGoNegative ? -fieldAmount : fieldAmount;
 
 /// The money field's label and the help text under it.
-({String label, String help}) openingFieldText(AccountType type, int amount) =>
-    type.mayGoNegative
-    ? (
-        label: 'Amount owed',
-        help:
-            'What you owe on the card today. It shows as '
-            '${formatRupiah(-amount)} and lowers your total. Pay the bill '
-            'with a transfer from your bank.',
-      )
-    : (
-        label: 'Opening balance',
-        help:
-            'What the account held when you started tracking. It can’t be '
-            'below Rp 0; only a credit card can.',
-      );
+({String label, String help}) openingFieldText(
+  AccountType type,
+  int amount,
+) => switch (type) {
+  AccountType.credit => (
+    label: 'Amount owed',
+    help:
+        'What you owe on the card today. It shows as '
+        '${formatRupiah(-amount)} and lowers your total. Pay the bill with a '
+        'transfer from your bank.',
+  ),
+  AccountType.receivable => (
+    label: 'Owed to you',
+    help:
+        'What they owe you today; it counts in your total. Lending more is a '
+        'transfer into this account, and being paid back is a transfer out.',
+  ),
+  AccountType.cash || AccountType.bank || AccountType.ewallet => (
+    label: 'Opening balance',
+    help:
+        'What the account held when you started tracking. It can’t be below '
+        'Rp 0; only a credit card can.',
+  ),
+};
+
+/// The sheet that unlocks a saved account's starting amount. Changing it
+/// moves the balance and every balance since, so it's locked against a
+/// slip of the finger (the Portfolio card opens this form in one tap).
+({String title, String body}) openingUnlockSummary(AccountBalance item) {
+  final label = switch (item.account.type) {
+    AccountType.credit => 'amount owed',
+    AccountType.receivable => 'amount owed to you',
+    AccountType.cash ||
+    AccountType.bank ||
+    AccountType.ewallet => 'opening balance',
+  };
+  return (
+    title: 'Change the $label?',
+    body:
+        '${item.account.name} shows ${formatRupiah(item.balance)} now. '
+        'Changing the $label moves that, and every balance since, by the '
+        'same amount. Your entries stay as they are.',
+  );
+}
 
 /// The icon and colour the form shows, and whether each still follows the
 /// type (D21: a new account takes its type's; the owner may pick others).

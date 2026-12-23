@@ -129,6 +129,22 @@ class EntryErrors {
   }
 }
 
+/// A transfer's From and To after [picked] is chosen for one side
+/// ([forFrom] says which). Picking the account the other side already has
+/// swaps the two, so the form never holds the same account twice: From
+/// Cash, To BCA, then To = Cash gives From BCA, To Cash.
+({int? from, int? to}) pickTransferAccount({
+  required int? from,
+  required int? to,
+  required int picked,
+  required bool forFrom,
+}) => switch (forFrom) {
+  true when picked == to => (from: picked, to: from),
+  true => (from: picked, to: to),
+  false when picked == from => (from: to, to: picked),
+  false => (from: from, to: picked),
+};
+
 /// Checks the form before saving. The repositories check the same rules
 /// again; this gives the friendlier message next to the field.
 EntryErrors validateEntry({

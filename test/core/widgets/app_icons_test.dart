@@ -26,11 +26,22 @@ void main() {
       expect(hasIcon(key), isTrue, reason: key);
     }
     final colours = [for (final c in accountColors) c.value];
-    expect(colours, hasLength(10));
-    expect(colours.toSet(), hasLength(10));
+    expect(colours, hasLength(20));
+    expect(colours.toSet(), hasLength(20));
+    expect({for (final c in accountColors) c.name}, hasLength(20));
     for (final type in AccountType.values) {
       expect(accountIconKeys, contains(type.defaultIconKey), reason: type.name);
       expect(colours, contains(type.defaultColorValue), reason: type.name);
+    }
+  });
+
+  test('every account colour keeps the white badge icon readable', () {
+    // WCAG's contrast ratio for icons and other non-text parts is 3:1.
+    const white = 1.0; // The luminance of white.
+    for (final c in accountColors) {
+      final l = Color(c.value).computeLuminance();
+      final ratio = (white + 0.05) / (l + 0.05);
+      expect(ratio, greaterThanOrEqualTo(3), reason: c.name);
     }
   });
 
