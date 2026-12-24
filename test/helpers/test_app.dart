@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/core/db/database_provider.dart';
+import 'package:trackwize/core/settings/app_preferences.dart';
 import 'package:trackwize/core/time/clock.dart';
 
 import 'test_database.dart';
@@ -13,13 +14,15 @@ import 'test_database.dart';
 final DateTime testNow = DateTime(2026, 12, 20, 9);
 
 /// Provider overrides for a widget test: [db] instead of the real database
-/// file, and a clock fixed at [testNow].
+/// file, a clock fixed at [testNow], and settings kept in memory ([prefs],
+/// or fresh ones as on a new install).
 //
 // Flutter (Riverpod): `ProviderScope(overrides: ...)` swaps providers for
 // everything below it, like injecting fakes into a constructor.
-List<Override> testOverrides(AppDatabase db) => [
+List<Override> testOverrides(AppDatabase db, {AppPreferences? prefs}) => [
   appDatabaseProvider.overrideWithValue(db),
   clockProvider.overrideWithValue(() => testNow),
+  appPreferencesProvider.overrideWithValue(prefs ?? AppPreferences.memory()),
 ];
 
 /// A widget test with a fresh in-memory database, passed to [body]. Its
