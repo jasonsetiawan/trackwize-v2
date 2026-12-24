@@ -4,6 +4,39 @@ Where the project stands, newest entry first. **Updated only when Jason asks** (
 
 ---
 
+## 2026-12-24: Session 5, M5a accounts merged; ready for M5b
+
+**Where we are:** M5a (PR #8) is rebase-merged into `develop` (7 commits), and its branch is deleted locally and on GitHub. CI on `develop` is green. No phase branch is open: next is M5b (categories and budgets), which starts with `start-phase`. The roadmap's **Current phase** line still says M5a is in review; M5b's first commit fixes it.
+
+**Done:**
+- M5 split in two: M5a (accounts, the credit type, the balance fix) and M5b (categories, budgets). Roadmap reshuffled: assets became M7b (after OCR), AI entry with Gemini is M8, notification capture is M9.
+- Settings screen (gear on Portfolio) with Accounts: add, edit, reorder, archive, opening balance, icon and colour. Portfolio cards open each account's form.
+- New account types: **credit** (balance is what's owed, may go negative) and **receivable** (money owed to you, handshake icon). Stored by name, no migration.
+- Balance rule: `BalanceGuard` runs inside the save transaction, so an add, edit or transfer (amount + fee) that would push a non-credit account below Rp 0 is refused with a message. Deleting is never blocked; the delete sheet warns ("Cash would go to −Rp 25.000").
+- Fine-tuning after the owner tried it on the phone: the opening balance is locked when editing (tap Change, then confirm); a swap button on transfers, and picking the other side's account swaps them (no same-account transfers); 20 curated colours instead of a free picker.
+- Settings › Appearance › Dark mode: a squash-animated switch (spring physics, instant when the phone turns animations off). The choice is saved with `shared_preferences`, loaded before `runApp`. A fresh install follows the phone until the switch is used.
+- 305 tests. Smoke-tested on the Pixel 9 Pro.
+
+**Decisions:**
+- D29: Settings is the home for managing the app's lists (Accounts now, Categories in M5b, Backup & export in M6).
+- D30: credit and receivable types; paying a card or being repaid is a transfer.
+- D31: the balance rule and where the guard runs.
+- D32: the M5a fine-tuning (opening-balance lock, transfer swap, 20 colours).
+- D33: a Dark mode switch only (no System option in the UI), saved with `shared_preferences`. D22 is annotated.
+
+**Next steps:**
+1. Start M5b with `start-phase` (branch `milestone/m5b-categories-budgets`). This journal entry is uncommitted on `develop` and goes into M5b's first commit.
+2. Write the M5b plan with open questions, then mockups (category list and form, budget setup, budget progress) for the owner to approve before any code.
+3. Technical notes: budgets need a new table, so schema v3 with a hand-written migration and a frozen v2 schema test (D20). Reuse M5a's patterns: the Settings row, the icon and colour pickers, the archive flow, D24 errors, D25 sheets.
+
+**Open questions:**
+- M5b design questions (to be written by `start-phase`): where budget progress shows (Tracker, a Settings screen, or both), whether a budget carries over, and what happens to a category's entries when it's archived.
+- Unsaved-changes prompt when leaving a form: left out of M5a (not in the mockups).
+- Whether to replace the owner's name with "the owner" in older docs, `CLAUDE.md`, skills and older journal entries (from session 2, still open).
+- Final package ID (D13), due in M1.
+
+---
+
 ## 2026-12-22: Session 4, M4 monthly report merged; ready for M5
 
 **Where we are:** M4 (PR #7) is merged into `develop` (5 commits), and its branch is deleted. CI on `develop` is green. No phase branch is open: next is M5 (accounts, categories, budgets, the credit account type and the negative balance fix), which starts with `start-phase`. The roadmap's **Current phase** line still says M4 is in review; M5's first commit fixes it.
