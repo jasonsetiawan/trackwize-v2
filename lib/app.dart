@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:trackwize/core/router/app_router.dart';
+import 'package:trackwize/core/settings/app_preferences.dart';
 import 'package:trackwize/core/theme/app_theme.dart';
 
 /// Root widget: app-wide configuration (theme, navigation).
@@ -29,8 +30,8 @@ class TrackwizeApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      // Follows the phone's light/dark system setting.
-      themeMode: ThemeMode.system,
+      // System (follow the phone), Light or Dark, from Settings.
+      themeMode: ref.watch(themeModeProvider),
       routerConfig: ref.watch(appRouterProvider),
     );
   }

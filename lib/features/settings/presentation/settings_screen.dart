@@ -3,12 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:trackwize/core/app_info.dart';
 import 'package:trackwize/core/router/app_router.dart';
+import 'package:trackwize/core/settings/app_preferences.dart';
 import 'package:trackwize/core/widgets/screen_top_bar.dart';
+import 'package:trackwize/core/widgets/squash_switch.dart';
 import 'package:trackwize/features/accounts/domain/account_form.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
 
-/// Settings: the one home for managing the app's lists (M5a). Accounts now;
-/// Categories (M5b) and Backup & export (M6) get their rows when built.
+/// Settings: the one home for managing the app's lists (M5a), and its
+/// theme. Accounts now; Categories (M5b) and Backup & export (M6) get
+/// their rows when built.
 /// Opens from the gear on Portfolio.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -35,6 +38,16 @@ class SettingsScreen extends ConsumerWidget {
                     title: 'Accounts',
                     subtitle: accountsSummary(accounts),
                     onTap: () => context.push(AppRoutes.accounts),
+                  ),
+                  const SizedBox(height: 18),
+                  const _SectionTitle('Appearance'),
+                  _DarkModeRow(
+                    // What's on screen: until the switch is first flipped,
+                    // the theme follows the phone (a fresh install).
+                    dark: Theme.of(context).brightness == Brightness.dark,
+                    onChanged: (dark) => ref
+                        .read(themeModeProvider.notifier)
+                        .set(dark ? ThemeMode.dark : ThemeMode.light),
                   ),
                   const SizedBox(height: 18),
                   const _SectionTitle('About'),
@@ -68,6 +81,62 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The Dark mode row: the whole row toggles, like a switch's label.
+class _DarkModeRow extends StatelessWidget {
+  const _DarkModeRow({required this.dark, required this.onChanged});
+
+  final bool dark;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    // Flutter: MergeSemantics makes the row one TalkBack item, "Dark mode,
+    // switch, on", instead of a text and a separate switch.
+    return MergeSemantics(
+      child: Material(
+        color: scheme.surfaceContainer,
+        borderRadius: BorderRadius.circular(24),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => onChanged(!dark),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              spacing: 14,
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: scheme.surfaceContainerHigh,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    dark ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                    size: 22,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    'Dark mode',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                SquashSwitch(
+                  key: const ValueKey('dark-mode'),
+                  value: dark,
+                  onChanged: onChanged,
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );

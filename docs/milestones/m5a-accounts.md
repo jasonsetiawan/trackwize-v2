@@ -33,6 +33,7 @@ The owner took every recommended option (2026-12-22):
     - **No same-account transfers in the form:** picking for one side the account the other side has swaps the two (From Cash, To BCA, then To = Cash gives BCA → Cash). The repository still refuses the same account twice.
     - **The opening balance is locked when editing:** a slip of the finger on Portfolio's card could quietly rewrite every balance. The field is read-only with a 🔒 Change button; tapping either asks first ("Cash shows Rp 1.200.000 now. Changing the opening balance moves that, and every balance since…"). A new account's field isn't locked.
     - **20 curated colours instead of a free picker:** a free picker would allow pale colours that hide the white badge icon, and near-duplicates. Each colour passes a contrast test (≥ 3:1 against white, WCAG's level for icons). Amber failed it (1.9:1) and became Gold. Colours are stored as full ARGB, so a free picker could come later without a migration.
+    - **Dark mode in Settings:** an Appearance section with a Dark mode row and a squash switch (the owner's pick, after a web "squash toggle": the thumb springs across, stretching and flattening as it moves, and widens while held; instant with "Remove animations"). The whole row toggles. A switch has two states, so there's no System choice: the owner took "Dark mode switch only" over a "Match phone" switch or a three-way pill. Until it's first flipped, a fresh install follows the phone; once flipped, the choice is fixed. This changes D22, where the theme always followed the phone. It's kept with `shared_preferences` (a new package, chosen by the owner over a settings table in the database): it's a phone preference rather than money data, needs no schema change, and stays out of M6's backup. It's loaded before the first frame, so a dark choice doesn't flash light.
 
 ## Scope
 
@@ -68,6 +69,7 @@ The owner took every recommended option (2026-12-22):
   - [x] Transfer swap button, and picking the other side's account swaps them, + tests
   - [x] Opening balance locked behind Change when editing, + tests
   - [x] 20 curated colours with a contrast test
+  - [x] Dark mode squash switch in Settings, saved with `shared_preferences`, + tests
   - [ ] Phone check of the fine-tuning
 - [ ] Decisions added to `docs/decisions.md`
 - [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
@@ -91,4 +93,5 @@ Not for the mockups. Needed once the screens run, for the smoke test and fine-tu
 - An edit form pre-filled from a database row (asking before throwing away unsaved changes, with `PopScope`, was left out: the mockups don't have it)
 - `ReorderableListView` and saving a new order in one write
 - Selectable grids for the icon and colour pickers, with `Semantics(selected:)` for TalkBack
+- Loading something async in `main` before `runApp` (`WidgetsFlutterBinding.ensureInitialized`) and handing it in with a provider override; a custom animated widget: an `AnimationController.unbounded` driven by a `SpringSimulation`, reading its velocity each frame for the squash, with `TweenAnimationBuilder` for the press
 - Adding a value to an enhanced enum stored by name, and `switch` exhaustiveness making every place that uses it handle the new value
