@@ -1,6 +1,6 @@
 # M5a: Accounts
 
-> **Status: in progress.** Questions answered (below); mockups approved by the owner (2026-12-23); the data layer and the screens are done; the phone smoke test is next.
+> **Status: done** (2026-12-24). Mockups approved by the owner (2026-12-23); smoke-tested and fine-tuned on the Pixel 9 Pro; in review.
 
 **Goal:** the owner manages the accounts in the app (add, edit, reorder, archive) instead of relying on the seeded Cash and BCA (D21), can add a **credit card** account, and the M3 bug is fixed: only a credit account may go below Rp 0. M5 is split in two at the owner's request; categories and budgets follow in M5b (`m5b-categories-budgets`).
 
@@ -65,14 +65,14 @@ The owner took every recommended option (2026-12-22):
 - [x] Entry form: blocked-save message (D24) + widget tests
 - [x] Delete sheet: balance warning + widget tests
 - [x] Phone: first smoke test on the Pixel 9 Pro
-- [ ] Phone: the owner fine-tunes
+- [x] Phone: the owner fine-tunes
   - [x] Transfer swap button, and picking the other side's account swaps them, + tests
   - [x] Opening balance locked behind Change when editing, + tests
   - [x] 20 curated colours with a contrast test
   - [x] Dark mode squash switch in Settings, saved with `shared_preferences`, + tests
-  - [ ] Phone check of the fine-tuning
-- [ ] Decisions added to `docs/decisions.md`
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+  - [x] Phone check of the fine-tuning (the owner, 2026-12-24: all good)
+- [x] Decisions added to `docs/decisions.md` (D29–D33)
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
 
