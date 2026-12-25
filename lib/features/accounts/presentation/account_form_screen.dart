@@ -6,6 +6,7 @@ import 'package:trackwize/core/errors/validation_exception.dart';
 import 'package:trackwize/core/formatting/amount_input.dart';
 import 'package:trackwize/core/theme/app_theme.dart';
 import 'package:trackwize/core/widgets/app_icons.dart';
+import 'package:trackwize/core/widgets/form_parts.dart';
 import 'package:trackwize/core/widgets/problem_snack_bar.dart';
 import 'package:trackwize/core/widgets/screen_top_bar.dart';
 import 'package:trackwize/features/accounts/data/account_repository.dart';
@@ -16,7 +17,6 @@ import 'package:trackwize/features/accounts/domain/balance_rule.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
 import 'package:trackwize/features/accounts/presentation/widgets/account_badge.dart';
 import 'package:trackwize/features/transactions/presentation/widgets/delete_sheet.dart';
-import 'package:trackwize/features/transactions/presentation/widgets/entry_form_parts.dart';
 
 /// The Save button's area at the bottom: padding 12 + button 58 + 24.
 const _saveBarHeight = 94.0;
@@ -301,7 +301,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                         ],
                       ),
                     ),
-                    _Section(
+                    FormSection(
                       label: 'Name',
                       error: _nameError,
                       child: TextField(
@@ -313,15 +313,18 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                         style: text.bodyLarge?.copyWith(
                           fontWeight: FontWeight.w600,
                         ),
-                        decoration: _pill(context, hint: 'e.g. Mandiri'),
+                        decoration: pillDecoration(
+                          context,
+                          hint: 'e.g. Mandiri',
+                        ),
                       ),
                     ),
-                    _Section(
+                    FormSection(
                       label: 'Type',
                       error: _typeError,
                       child: _TypePills(type: _type, onChanged: _setType),
                     ),
-                    _Section(
+                    FormSection(
                       label: field.label,
                       error: _amountError,
                       help: field.help,
@@ -340,8 +343,12 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                           fontWeight: FontWeight.w600,
                           color: _openingLocked ? muted : null,
                         ),
-                        decoration: _pill(context, hint: '0', prefix: 'Rp ')
-                            .copyWith(
+                        decoration:
+                            pillDecoration(
+                              context,
+                              hint: '0',
+                              prefix: 'Rp ',
+                            ).copyWith(
                               suffixIcon: _openingLocked
                                   ? Padding(
                                       padding: const EdgeInsets.only(right: 6),
@@ -359,17 +366,20 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
                             ),
                       ),
                     ),
-                    _Section(
+                    FormSection(
                       label: 'Icon',
-                      child: _IconGrid(
+                      child: IconChoiceGrid(
+                        icons: accountIcons,
                         selected: _look.iconKey,
                         onSelected: (key) =>
                             setState(() => _look = _look.withIcon(key)),
                       ),
                     ),
-                    _Section(
+                    FormSection(
                       label: 'Colour',
-                      child: _ColorGrid(
+                      child: ColorChoiceGrid(
+                        colors: accountColors,
+                        checkColor: AppTheme.onAccount,
                         selected: _look.colorValue,
                         onSelected: (value) =>
                             setState(() => _look = _look.withColor(value)),
@@ -401,65 +411,6 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
   }
 }
 
-/// A pill-shaped text field, as on the entry form.
-InputDecoration _pill(BuildContext context, {String? hint, String? prefix}) {
-  final scheme = Theme.of(context).colorScheme;
-  final pill = OutlineInputBorder(
-    borderRadius: BorderRadius.circular(26),
-    borderSide: BorderSide.none,
-  );
-  return InputDecoration(
-    hintText: hint,
-    prefixText: prefix,
-    prefixStyle: Theme.of(context).textTheme.bodyLarge?.copyWith(
-      color: scheme.onSurfaceVariant,
-      fontWeight: FontWeight.w600,
-    ),
-    filled: true,
-    fillColor: scheme.surfaceContainer,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-    border: pill,
-    enabledBorder: pill,
-    focusedBorder: pill.copyWith(borderSide: BorderSide(color: scheme.outline)),
-  );
-}
-
-/// A label, the field, then its error or help text.
-class _Section extends StatelessWidget {
-  const _Section({
-    required this.label,
-    required this.child,
-    this.error,
-    this.help,
-  });
-
-  final String label;
-  final Widget child;
-  final String? error;
-  final String? help;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
-        FieldLabel(label),
-        child,
-        if (error case final error?) FieldError(error),
-        if (help case final help?)
-          Text(
-            help,
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-              height: 1.5,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 /// The types as pills, two per row; the picked one inverted.
 class _TypePills extends StatelessWidget {
   const _TypePills({required this.type, required this.onChanged});
@@ -479,7 +430,7 @@ class _TypePills extends StatelessWidget {
             children: [
               for (final t in types.skip(i).take(2))
                 Expanded(
-                  child: _Choice(
+                  child: ChoiceTile(
                     key: ValueKey('type-${t.name}'),
                     selected: t == type,
                     onTap: () => onChanged(t),
@@ -509,166 +460,6 @@ class _TypePills extends StatelessWidget {
                 ),
               // An odd last pill keeps half the width, like the others.
               if (i + 1 == types.length) const Spacer(),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-/// The icons, six per row.
-class _IconGrid extends StatelessWidget {
-  const _IconGrid({required this.selected, required this.onSelected});
-
-  final String selected;
-  final ValueChanged<String> onSelected;
-
-  static const _perRow = 6;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      spacing: 8,
-      children: [
-        for (var i = 0; i < accountIcons.length; i += _perRow)
-          Row(
-            spacing: 8,
-            children: [
-              for (final icon in accountIcons.skip(i).take(_perRow))
-                Expanded(
-                  child: _Choice(
-                    key: ValueKey('icon-${icon.key}'),
-                    label: icon.name,
-                    selected: icon.key == selected,
-                    onTap: () => onSelected(icon.key),
-                    height: 48,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    builder: (fg, _) =>
-                        Icon(iconFor(icon.key), size: 22, color: fg),
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-/// A tappable pill or tile that inverts when [selected], announced by
-/// TalkBack as one choice of a group.
-class _Choice extends StatelessWidget {
-  const _Choice({
-    required this.selected,
-    required this.onTap,
-    required this.height,
-    required this.shape,
-    required this.builder,
-    this.label,
-    super.key,
-  });
-
-  final bool selected;
-  final VoidCallback onTap;
-  final double height;
-  final ShapeBorder shape;
-
-  /// What TalkBack reads when the content is only an icon.
-  final String? label;
-
-  /// Builds the content in the foreground colour; `bold` when selected.
-  final Widget Function(Color foreground, bool bold) builder;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    // Flutter: Semantics(selected:) tells TalkBack which choice is picked;
-    // `inMutuallyExclusiveGroup` says only one can be, like radio buttons.
-    return Semantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      button: true,
-      label: label,
-      child: Material(
-        color: selected ? scheme.primary : scheme.surfaceContainer,
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            height: height,
-            child: Center(
-              child: builder(
-                selected ? scheme.onPrimary : scheme.onSurface,
-                selected,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The colours as round swatches, five per row; the picked one ringed and
-/// ticked.
-class _ColorGrid extends StatelessWidget {
-  const _ColorGrid({required this.selected, required this.onSelected});
-
-  final int selected;
-  final ValueChanged<int> onSelected;
-
-  static const _perRow = 5;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      spacing: 10,
-      children: [
-        for (var i = 0; i < accountColors.length; i += _perRow)
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              for (final c in accountColors.skip(i).take(_perRow))
-                Semantics(
-                  key: ValueKey('color-${c.name}'),
-                  selected: c.value == selected,
-                  inMutuallyExclusiveGroup: true,
-                  button: true,
-                  label: c.name,
-                  child: InkWell(
-                    onTap: () => onSelected(c.value),
-                    customBorder: const CircleBorder(),
-                    child: Container(
-                      width: 52,
-                      height: 52,
-                      // The ring: a gap in the background colour, then a
-                      // line in the text colour, around the swatch.
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: c.value == selected
-                            ? Border.all(color: scheme.onSurface, width: 2)
-                            : null,
-                      ),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Color(c.value),
-                          shape: BoxShape.circle,
-                        ),
-                        child: c.value == selected
-                            ? const Icon(
-                                Icons.check_rounded,
-                                size: 22,
-                                color: AppTheme.onAccount,
-                              )
-                            : null,
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
       ],
