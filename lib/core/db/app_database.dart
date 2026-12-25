@@ -16,7 +16,7 @@ part 'app_database.g.dart';
 ///
 /// [executor] decides where the data lives: a file on the phone in the app,
 /// or `NativeDatabase.memory()` in tests (D7).
-@DriftDatabase(tables: [Accounts, Categories, Transactions, Transfers])
+@DriftDatabase(tables: [Accounts, Categories, Transactions, Transfers, Budgets])
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
@@ -27,8 +27,9 @@ class AppDatabase extends _$AppDatabase {
   /// History:
   /// - 1: M2, the first schema.
   /// - 2: M3, accounts get `icon_key` and `color_value`.
+  /// - 3: M5b, the `budgets` table.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -60,6 +61,11 @@ class AppDatabase extends _$AppDatabase {
             ),
           );
         }
+      }
+      if (from < 3) {
+        // A new table: nothing to copy, every category starts with no
+        // budget.
+        await m.createTable(budgets);
       }
     },
     beforeOpen: (details) async {

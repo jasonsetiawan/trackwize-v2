@@ -6,6 +6,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:trackwize/core/db/app_database.dart';
 
 import '../test/helpers/v1_database.dart';
+import '../test/helpers/v2_database.dart';
 
 // Flutter: tests in integration_test/ run inside the real app on a phone,
 // not in the desktop test runner like test/. Here that means Android's own
@@ -56,11 +57,11 @@ void main() {
     expect(saved.amount, 18000);
     expect(saved.occurredAt, DateTime(2026, 12, 20, 9, 30));
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 2);
+    expect(version.read<int>('user_version'), db.schemaVersion);
     await db.close();
   });
 
-  test('a v1 database upgrades to v2 on the phone', () async {
+  test('a v1 database upgrades to the latest version on the phone', () async {
     final db = openV1Database();
     final accounts = await db.select(db.accounts).get();
     expect(accounts.map((a) => (a.name, a.iconKey)), [
@@ -76,6 +77,18 @@ void main() {
 
     final fresh = openFile();
     expect(upgraded, await columns(fresh, 'accounts'));
+    await fresh.close();
+  });
+
+  test('a v2 database gains the budgets table on the phone', () async {
+    final db = openV2Database();
+    expect(await db.select(db.transactions).get(), hasLength(1));
+    expect(await db.select(db.budgets).get(), isEmpty);
+    final upgraded = await columns(db, 'budgets');
+    await db.close();
+
+    final fresh = openFile();
+    expect(upgraded, await columns(fresh, 'budgets'));
     await fresh.close();
   });
 }

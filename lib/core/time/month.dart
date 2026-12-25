@@ -36,6 +36,13 @@ class Month {
   // Day 0 of the next month is the last day of this one.
   int get daysInMonth => DateTime(year, month + 1, 0).day;
 
+  /// The month as one integer, `YYYYMM` (202612 is December 2026), as the
+  /// budgets table stores it. Later months have larger keys.
+  int get key => year * 100 + month;
+
+  /// The month a [key] stands for.
+  factory Month.fromKey(int key) => Month(key ~/ 100, key % 100);
+
   Month get previous => Month(year, month - 1);
   Month get next => Month(year, month + 1);
 
