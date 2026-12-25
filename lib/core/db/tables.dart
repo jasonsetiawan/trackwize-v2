@@ -94,6 +94,36 @@ class Transactions extends Table {
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDateAndTime)();
 }
 
+/// A monthly budget for an expense category, from [fromMonth] on (schema v3).
+///
+/// A budget repeats every month. Changing it adds a row starting in the
+/// current month, so earlier months keep the amount they had: the budget
+/// for a month is the category's latest row with `fromMonth` on or before
+/// it. A row with a null [amount] clears the budget from that month on.
+@DataClassName('Budget')
+class Budgets extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get categoryId =>
+      integer().references(Categories, #id, onDelete: KeyAction.restrict)();
+
+  /// The first month this row applies to, as `YYYYMM` (202612 is
+  /// December 2026), so months sort and compare as plain integers.
+  IntColumn get fromMonth => integer()();
+
+  /// Rupiah per month (D3), or null for "no budget from this month on".
+  IntColumn get amount =>
+      // ignore: recursive_getters
+      integer().nullable().check(amount.isBiggerThanValue(0))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+
+  // Flutter (drift): one row per category per month. Setting a budget twice
+  // in the same month replaces the first (an "upsert" on this key).
+  @override
+  List<Set<Column>> get uniqueKeys => [
+    {categoryId, fromMonth},
+  ];
+}
+
 /// Money moved between two of the user's own accounts. Never income or
 /// spending. A fee is stored as a linked expense transaction.
 @DataClassName('Transfer')

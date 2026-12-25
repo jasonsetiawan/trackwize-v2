@@ -67,9 +67,10 @@ void main() {
     },
   );
 
-  test('a new install is at schema version 2', () async {
+  test('a new install is at schema version 3, with no budgets', () async {
     final row = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(row.read<int>('user_version'), 2);
+    expect(row.read<int>('user_version'), 3);
+    expect(await db.select(db.budgets).get(), isEmpty);
   });
 
   test('foreign keys are enforced', () async {
