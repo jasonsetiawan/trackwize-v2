@@ -25,6 +25,15 @@ const Map<String, IconData> _icons = {
   'star': Icons.star_outline_rounded,
   'percent': Icons.percent_rounded,
   'redeem': Icons.redeem_rounded,
+  // More for the category form (M5b).
+  'coffee': Icons.coffee_outlined,
+  'local_gas_station': Icons.local_gas_station_outlined,
+  'wifi': Icons.wifi_rounded,
+  'flight': Icons.flight_rounded,
+  'health_and_safety': Icons.health_and_safety_outlined,
+  'school': Icons.school_outlined,
+  'checkroom': Icons.checkroom_rounded,
+  'pets': Icons.pets_rounded,
   // Accounts.
   'account_balance_wallet': Icons.account_balance_wallet_outlined,
   'smartphone': Icons.smartphone_rounded,

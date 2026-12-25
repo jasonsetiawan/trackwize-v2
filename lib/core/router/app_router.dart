@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/features/accounts/presentation/account_form_screen.dart';
 import 'package:trackwize/features/accounts/presentation/accounts_screen.dart';
 import 'package:trackwize/features/accounts/presentation/portfolio_screen.dart';
+import 'package:trackwize/features/categories/presentation/categories_screen.dart';
+import 'package:trackwize/features/categories/presentation/category_form_screen.dart';
 import 'package:trackwize/features/report/presentation/tracker_screen.dart';
 import 'package:trackwize/features/settings/presentation/settings_screen.dart';
 import 'package:trackwize/features/shell/presentation/app_shell.dart';
@@ -35,6 +38,16 @@ abstract final class AppRoutes {
 
   /// The account form, editing account [id] (also from a Portfolio card).
   static String editAccount(int id) => '/settings/accounts/$id';
+
+  /// Settings › Categories: expense and income lists, reorder, archived.
+  static const categories = '/settings/categories';
+
+  /// The category form, for a new category of [kind] (it can be switched).
+  static String newCategory(CategoryKind kind) =>
+      '/settings/categories/new?kind=${kind.name}';
+
+  /// The category form, editing category [id].
+  static String editCategory(int id) => '/settings/categories/$id';
 }
 
 /// The app's single router. A provider, so it is created once and tests get
@@ -137,10 +150,43 @@ GoRouter createAppRouter() {
                 path: ':id',
                 parentNavigatorKey: rootKey,
                 redirect: (context, state) =>
-                    _accountId(state) == null ? AppRoutes.accounts : null,
+                    _idParam(state) == null ? AppRoutes.accounts : null,
                 pageBuilder: (context, state) => MaterialPage(
                   fullscreenDialog: true,
-                  child: AccountFormScreen(accountId: _accountId(state)),
+                  child: AccountFormScreen(accountId: _idParam(state)),
+                ),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: 'categories',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const CategoriesScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                parentNavigatorKey: rootKey,
+                // Flutter (go_router): `?kind=income` is a query parameter,
+                // read from `state.uri`, like a URL's query string.
+                pageBuilder: (context, state) => MaterialPage(
+                  fullscreenDialog: true,
+                  child: CategoryFormScreen(
+                    newKind:
+                        state.uri.queryParameters['kind'] ==
+                            CategoryKind.income.name
+                        ? CategoryKind.income
+                        : CategoryKind.expense,
+                  ),
+                ),
+              ),
+              GoRoute(
+                path: ':id',
+                parentNavigatorKey: rootKey,
+                redirect: (context, state) =>
+                    _idParam(state) == null ? AppRoutes.categories : null,
+                pageBuilder: (context, state) => MaterialPage(
+                  fullscreenDialog: true,
+                  child: CategoryFormScreen(categoryId: _idParam(state)),
                 ),
               ),
             ],
@@ -151,7 +197,8 @@ GoRouter createAppRouter() {
   );
 }
 
-int? _accountId(GoRouterState state) =>
+/// The `:id` path parameter as a number (an account's or a category's).
+int? _idParam(GoRouterState state) =>
     int.tryParse(state.pathParameters['id'] ?? '');
 
 // Flutter (go_router): `:type` and `:id` in a path are parameters, read from

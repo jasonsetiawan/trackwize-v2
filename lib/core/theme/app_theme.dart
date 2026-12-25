@@ -118,6 +118,10 @@ abstract final class AppTheme {
   /// colours are all dark enough for white.
   static const Color onAccount = _white;
 
+  /// The tick on a category's colour swatch. The category colours are all
+  /// light, so it's ink.
+  static const Color onCategorySwatch = AppPalette.ink;
+
   /// A category's colour as an icon colour. On dark cards the stored colour
   /// is used as it is; on white cards it is darkened so it stays visible.
   static Color categoryInk(Color color, Brightness brightness) =>

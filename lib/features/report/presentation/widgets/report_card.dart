@@ -2,10 +2,18 @@ import 'package:flutter/material.dart';
 
 /// One section of the Tracker: a rounded card with a heading.
 class ReportCard extends StatelessWidget {
-  const ReportCard({required this.title, required this.children, super.key});
+  const ReportCard({
+    required this.title,
+    required this.children,
+    this.action,
+    super.key,
+  });
 
   final String title;
   final List<Widget> children;
+
+  /// A small button at the heading's right, such as Budgets' "Edit".
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -20,16 +28,24 @@ class ReportCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Flutter: `header: true` lets TalkBack users jump between
-          // sections by heading, like an <h2> on a web page.
-          Semantics(
-            header: true,
-            child: Text(
-              title,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontSize: 17, height: 24 / 17),
-            ),
+          Row(
+            children: [
+              Expanded(
+                // Flutter: `header: true` lets TalkBack users jump between
+                // sections by heading, like an <h2> on a web page.
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontSize: 17,
+                      height: 24 / 17,
+                    ),
+                  ),
+                ),
+              ),
+              ?action,
+            ],
           ),
           ...children,
         ],
