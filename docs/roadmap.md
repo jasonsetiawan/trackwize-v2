@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase:** M5b (categories and budgets) is in progress on `milestone/m5b-categories-budgets`. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
+**Current phase:** M5b (categories and budgets) is done and in review on `milestone/m5b-categories-budgets`. M6 (backup and export) is next. M1 (release pipeline) is moved to just before the v2.0.0 release, at the owner's request.
 
 Each milestone, or sub-phase, gets its own `milestone/<slug>` branch off `develop` and its own PR into `develop`. Plan and checklist for each phase: `docs/milestones/<slug>.md`.
 
@@ -16,7 +16,7 @@ A phase's PR sets its own row to ✅ in its last commit, so the status is right 
 | M3 | `m3-transactions-ui` | Mockup first. Transaction list grouped by day, add/edit/delete form (expense, income, transfer with fee), category and account pickers, `go_router`; Portfolio balances; select to delete; month picker | ✅ |
 | M4 | `m4-monthly-report` | Mockup first. Totals (reusing M3's month picker), spending-by-category chart, daily trend, month-over-month comparison (`fl_chart`) | ✅ |
 | M5a | `m5a-accounts` | Mockup first. Account management (add, edit, archive, opening balances, icon and colour). A **credit** account type (credit card) and a **receivable** type (money owed to you). Fix found in M3: only a credit account may go below Rp 0. Saving an entry (add, edit, transfer amount + fee) that would leave a non-credit account negative is blocked with a message. Deleting one that would (e.g. the salary that paid for later expenses) is still allowed, but the delete sheet warns first: "Cash would go to −Rp 25.000". Fine-tuned on the phone: opening-balance lock, transfer swap, 20 colours, a Dark mode switch in Settings. | ✅ |
-| M5b | `m5b-categories-budgets` | Mockup first. Category management (add, rename, archive, icon and colour), optional monthly budgets per category with progress (schema v3, hand-written migration, D20). | 🚧 |
+| M5b | `m5b-categories-budgets` | Mockup first. Category management (add, rename, archive, icon and colour), optional monthly budgets per category with progress (schema v3, hand-written migration, D20). Budgets repeat monthly with history (D34), categories are archived, never deleted (D35), a Budgets card on the Tracker with a today tick (D36). | ✅ |
 | M6 | `m6-backup-export` | CSV export, JSON backup and restore. Then **v2.0.0 release** (`develop` → `main`). | ⏳ |
 | M7 | `m7-receipt-ocr` | On-device receipt OCR (ML Kit) → prefilled form, `source=ocr` | 💤 |
 | M7b | `m7b-assets` | Mockup first. Assets held in units, valued in rupiah: **value = quantity × price per unit**. Examples: a USD deposito (1.000 USD; interest adds USD, the rate moves), digital gold (2 grams; only buying or selling changes it), a Bibit fund (units; the price per unit, NAB, moves), a rupiah deposito (price always 1). The owner updates prices by hand first; a price change moves the value and the total, but is never income, spending or a transaction. To plan then: buying and selling (rupiah out, units in), interest, storing quantities as whole numbers of small units (never `double`, D3), automatic prices later (needs network, D2). Changes two non-goals in [product.md](product.md). | 💤 |
