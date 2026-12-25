@@ -1,6 +1,6 @@
 # M5b: Categories and budgets
 
-> **Status: in progress** (2026-12-24). Mockups approved; code and tests done; smoke-tested on the Pixel 9 Pro (2026-12-25). Fine-tuning next.
+> **Status: done** (2026-12-25). Mockups approved by the owner (2026-12-24); smoke-tested on the Pixel 9 Pro, where the owner found nothing to change; in review.
 
 **Goal:** the owner manages categories in the app (add, rename, reorder, archive, icon and colour) instead of relying on the seeded list (M2), and can give any expense category an optional monthly budget. The report then answers product question 5: "Am I within budget for each category?" This is the second half of M5, after M5a (accounts).
 
@@ -52,9 +52,9 @@ The owner took every recommended option (2026-12-24); each is restated under "De
 - [x] Category form screen (icon and colour pickers shared with the account form) + widget tests
 - [x] Budget progress in the report + widget tests
 - [x] Phone: smoke test on the Pixel 9 Pro (on-device database tests incl. v2 → v3, then the real app over the owner's data)
-- [ ] Phone: the owner fine-tunes
+- [x] Phone: the owner fine-tunes (nothing to change: "all good for now")
 - [x] Decisions added to `docs/decisions.md` (D34–D36)
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
 
