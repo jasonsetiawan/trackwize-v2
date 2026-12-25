@@ -1,6 +1,6 @@
 # M5b: Categories and budgets
 
-> **Status: in progress** (2026-12-24). Questions answered; mockups next, then code.
+> **Status: in progress** (2026-12-24). Mockups approved; code and tests done; smoke-tested on the Pixel 9 Pro (2026-12-25). Fine-tuning next.
 
 **Goal:** the owner manages categories in the app (add, rename, reorder, archive, icon and colour) instead of relying on the seeded list (M2), and can give any expense category an optional monthly budget. The report then answers product question 5: "Am I within budget for each category?" This is the second half of M5, after M5a (accounts).
 
@@ -43,17 +43,17 @@ The owner took every recommended option (2026-12-24); each is restated under "De
 ## Tasks
 
 - [x] Ask the open questions; record the answers under "Decided"
-- [ ] Mockups (HTML, on the existing canvas, page "M5b Categories · Monochrome") light and dark: Settings with the Categories row; Settings › Categories (both kinds, reorder, archived); the category form (new expense, edit with budget, income); the archive confirmation; budget progress (under, near, over, and a month in progress). Approved by the owner.
-- [ ] Schema v3: `budgets` table, migration, frozen v2 schema in `test/core/db/schemas.dart`, upgrade test
-- [ ] `CategoryRepository`: update (name, icon, colour), reorder, archive and restore rules (Fees can't be archived), with tests
-- [ ] Budget repository: set, change and clear a budget (effective month), and read the budget that applies to a month, with tests
-- [ ] Budget progress (plain Dart): spent vs budget, over budget, the pace tick for a month in progress, the total, with tests
-- [ ] Settings row + Settings › Categories (lists, reorder, archived, restore) + widget tests
-- [ ] Category form screen (icon and colour pickers shared with the account form) + widget tests
-- [ ] Budget progress in the report + widget tests
-- [ ] Phone: smoke test on the Pixel 9 Pro
+- [x] Mockups (HTML, on the existing canvas, page "M5b Categories · Monochrome") light and dark: Settings with the Categories row; Settings › Categories (both kinds, reorder, archived); the category form (new expense, edit with budget, income, archive, Fees); budget progress (in progress, finished, none). Approved by the owner, including the choices made without asking: the card right under the summary, over-budget rows first, 20 light colours and 24 icons, Fees can be budgeted.
+- [x] Schema v3: `budgets` table, migration, frozen v2 schema in `test/core/db/schemas.dart`, upgrade test (and on-device)
+- [x] `CategoryRepository`: update (name, icon, colour), reorder, archive and restore rules (Fees can't be archived), with tests
+- [x] Budget repository: set, change and clear a budget (effective month), and read the budget that applies to a month, with tests
+- [x] Budget progress (plain Dart): spent vs budget, over budget, the pace tick for a month in progress, the total, with tests
+- [x] Settings row + Settings › Categories (lists, reorder, archived, restore) + widget tests
+- [x] Category form screen (icon and colour pickers shared with the account form) + widget tests
+- [x] Budget progress in the report + widget tests
+- [x] Phone: smoke test on the Pixel 9 Pro (on-device database tests incl. v2 → v3, then the real app over the owner's data)
 - [ ] Phone: the owner fine-tunes
-- [ ] Decisions added to `docs/decisions.md`
+- [x] Decisions added to `docs/decisions.md` (D34–D36)
 - [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
@@ -74,4 +74,8 @@ Not for the mockups. Needed once the screens run, for the smoke test and fine-tu
 - A drift schema change after release: a new table in a hand-written migration step (`m.createTable`), and testing it against a frozen copy of the old schema
 - A query that picks "the latest row on or before a month" per category (a correlated subquery, or a window function, in drift)
 - Sharing one widget between two forms (the icon and colour pickers) by moving it into `lib/core/widgets/`
-- A segmented control (`SegmentedButton`) switching between two lists
+- A two-pill switch between two lists (a small custom widget, matching the mockup, rather than `SegmentedButton`)
+- Query parameters in `go_router` (`/settings/categories/new?kind=income`)
+- `LayoutBuilder`, to place the bar's fill and today tick at a share of the width it's given
+- `Semantics(excludeSemantics: true)`, so TalkBack reads a budget row as one sentence
+- Nested drift transactions: the form saves the category and its budget together, or neither

@@ -51,12 +51,17 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Portfolio says what's owed on credit cards under the total ("After Rp 2.350.000 owed on BCA Card").
 - A blocked save says why, under the amount and in the snack bar ("Cash only has Rp 257.000. Lower the amount or pick another account."), and outlines the account in red.
 - The delete sheet warns, one line per account, when a delete would leave an account below Rp 0 ("BCA would go to -Rp 1.250.000"), for one entry or several.
+- Database schema v3: a `budgets` table. Each row is a category's monthly amount starting from a month (a row with no amount ends the budget), so changing a budget never rewrites past months. A v2 database upgrades in place; the upgrade is tested against a frozen copy of the v2 schema and on the phone.
+- Settings › Categories ("12 expense · 5 income · 7 budgets"): an Expense / Income switch, drag ≡ to reorder (the pickers follow), Add category, and an Archived (N) section with Restore.
+- The category form (add and edit): name, kind (fixed once saved), 24 icons and 20 light colours with a live preview, and a "Monthly budget" for an expense category. A budget change applies from this month; earlier months keep theirs. Archive asks first and says how many entries keep the category. Fees can be renamed, recoloured and budgeted, but not archived. Names are unique across both kinds.
+- A Budgets card on the Tracker, under the summary: one bar per budgeted category ("Rp 250.000 of Rp 300.000 · 83%", "Rp 50.000 left"), red with "Rp 50.000 over" once over, over-budget rows first, and a total. In the month in progress a tick marks today's share of the month; a bar past it is spending faster than the month. Edit opens Settings › Categories; with no budgets the card offers to set one.
 
 ### Changed
 
 - CI generates drift code with `build_runner` before analyzing and testing; generated `*.g.dart` files are no longer committed.
 - Month-over-month changes per category are computed over a comparison window: the whole month before for a finished month, the same days for the month in progress.
 - The "percents add up to 100" rounding (largest remainder) is shared by Portfolio's share bar and the Tracker's category list.
+- The account form's section, choice, icon-grid and colour-grid widgets moved to `lib/core/widgets/form_parts.dart`, shared with the category form.
 
 ### Fixed
 

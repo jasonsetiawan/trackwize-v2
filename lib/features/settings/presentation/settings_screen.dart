@@ -8,10 +8,13 @@ import 'package:trackwize/core/widgets/screen_top_bar.dart';
 import 'package:trackwize/core/widgets/squash_switch.dart';
 import 'package:trackwize/features/accounts/domain/account_form.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
+import 'package:trackwize/features/budgets/presentation/budget_providers.dart';
+import 'package:trackwize/features/categories/domain/category_form.dart';
+import 'package:trackwize/features/categories/presentation/category_providers.dart';
 
-/// Settings: the one home for managing the app's lists (M5a), and its
-/// theme. Accounts now; Categories (M5b) and Backup & export (M6) get
-/// their rows when built.
+/// Settings: the one home for managing the app's lists (D29), and its
+/// theme. Accounts (M5a) and Categories (M5b); Backup & export (M6) gets
+/// its row when built.
 /// Opens from the gear on Portfolio.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,6 +22,8 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final accounts = ref.watch(allAccountsProvider).value ?? const [];
+    final categories = ref.watch(allCategoriesProvider).value ?? const [];
+    final budgets = ref.watch(currentBudgetsProvider).value ?? const {};
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
@@ -38,6 +43,17 @@ class SettingsScreen extends ConsumerWidget {
                     title: 'Accounts',
                     subtitle: accountsSummary(accounts),
                     onTap: () => context.push(AppRoutes.accounts),
+                  ),
+                  const SizedBox(height: 10),
+                  _SettingsRow(
+                    key: const ValueKey('settings-categories'),
+                    icon: Icons.grid_view_rounded,
+                    title: 'Categories',
+                    subtitle: categoriesSummary(
+                      categories,
+                      budgets: budgets.length,
+                    ),
+                    onTap: () => context.push(AppRoutes.categories),
                   ),
                   const SizedBox(height: 18),
                   const _SectionTitle('Appearance'),

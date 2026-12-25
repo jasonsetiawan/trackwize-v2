@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:trackwize/features/budgets/presentation/widgets/budgets_card.dart';
 import 'package:trackwize/features/report/presentation/report_providers.dart';
 import 'package:trackwize/features/report/presentation/widgets/category_breakdown.dart';
 import 'package:trackwize/features/report/presentation/widgets/daily_spending_chart.dart';
@@ -12,8 +13,8 @@ import 'package:trackwize/features/transactions/presentation/widgets/month_summa
 /// The Tracker tab: the monthly report, "where did my money go?".
 ///
 /// One scrolling page for the month shown on Transactions too: the totals
-/// card, spending by category, day by day, and the comparison with last
-/// month. Read-only.
+/// card, budgets, spending by category, day by day, and the comparison
+/// with last month. Read-only.
 class TrackerScreen extends ConsumerWidget {
   const TrackerScreen({super.key});
 
@@ -28,6 +29,12 @@ class TrackerScreen extends ConsumerWidget {
         slivers: [
           SliverToBoxAdapter(child: MonthBar(month: month)),
           SliverToBoxAdapter(child: MonthSummaryCard(month: month)),
+          // Right under the totals (M5b): "am I within budget?" is the first
+          // thing to check in a month in progress. Shown even when nothing
+          // was spent yet: the budgets are all still left.
+          SliverToBoxAdapter(
+            child: BudgetsCard(key: ValueKey(('budgets', month)), month: month),
+          ),
           ...switch (report) {
             AsyncData(:final value) when value.isEmpty => const [
               SliverToBoxAdapter(child: _EmptyReport()),

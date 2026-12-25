@@ -146,10 +146,9 @@ void main() {
     expect(find.text('Rp 350.000'), findsOneWidget);
     expect(inCategories('Snacks'), findsNothing);
 
-    // Clear of the floating tab bar, which would take the tap.
-    // (A drag would fling the page much further; a jump is exact.)
-    final position = tester.state<ScrollableState>(trackerScroll()).position;
-    position.jumpTo(position.pixels + 200);
+    // Scrolled to the top of the screen, clear of the floating tab bar,
+    // which would take the tap. (A drag would fling the page further.)
+    await tester.ensureVisible(find.text('2 more categories'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('2 more categories'));
     await tester.pumpAndSettle();
