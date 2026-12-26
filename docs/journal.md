@@ -4,6 +4,36 @@ Where the project stands, newest entry first. **Updated only when Jason asks** (
 
 ---
 
+## 2026-12-26: Session 6, M5b categories and budgets merged; ready for M6
+
+**Where we are:** M5b (PR #9) is rebase-merged into `develop` (4 commits), and its branch is deleted locally and on GitHub. M5 is complete. No phase branch is open: next is M6 (backup and export, then the v2.0.0 release), which starts with `start-phase`. The roadmap's **Current phase** line still says M5b is in review; M6's first commit fixes it.
+
+**Done:**
+- M5b plan, then mockups on the canvas (page "M5b Categories · Monochrome", https://claude.ai/artifact/2KnWG7TJnbwLyzeTSkLfoy#page-m5b), approved by the owner as drawn.
+- Schema v3: a `budgets` table (category, `from_month` as `YYYYMM`, nullable amount). The upgrade is tested against a frozen v2 schema, on the phone (`integration_test/`), and on the owner's real database.
+- Settings › Categories: Expense / Income lists, drag to reorder, Add, Archived (N) with Restore. The category form: name, kind (fixed once saved), 24 icons, 20 light colours, and a monthly budget for expense categories. Fees can't be archived.
+- Tracker: a Budgets card under the summary (a bar per category, red when over, over-budget first, a total, a today tick in the month in progress).
+- Refactor: the account form's pickers moved to `lib/core/widgets/form_parts.dart`, shared by both forms.
+- 360 tests. Smoke-tested on the Pixel 9 Pro; the owner had nothing to fine-tune.
+- Lessons for tests: a `ReorderableListView` drag needs small `moveBy` steps with a frame after each, and widget tests should read the database once (`.get()`), not through a `watch` stream. Narrow layouts during the month-switch animation can overflow, so long rows need `Expanded` with an ellipsis.
+
+**Decisions:**
+- D34: budgets repeat monthly with history (the latest row on or before the month; no amount ends it); expense only, Fees included.
+- D35: categories are archived, never deleted; the kind is fixed; archiving ends the budget; Fees can't be archived; 20 light colours, 24 icons.
+- D36: the Budgets card sits under the summary, over-budget first, with a today tick.
+
+**Next steps:**
+1. Start M6 with `start-phase` (branch `milestone/m6-backup-export`). This journal entry is uncommitted on `develop` and goes into M6's first commit.
+2. Write the M6 plan with open questions: CSV export columns, the JSON backup format and versioning (it must carry the schema version, now 3), where files are saved (Android's share sheet or the file picker), and restore (replace everything vs merge, with a confirmation). Then mockups for Settings › Backup & export (D29).
+3. After M6: M1 (release pipeline, final package ID D13), then the v2.0.0 release (`develop` → `main`).
+
+**Open questions:**
+- Unsaved-changes prompt when leaving a form: still left out (not in the mockups of M5a or M5b).
+- Whether to replace the owner's name with "the owner" in older docs, `CLAUDE.md`, skills and older journal entries (from session 2, still open).
+- Final package ID (D13), due in M1. Changing it means a fresh install, so a backup from M6 is how the owner's data moves across.
+
+---
+
 ## 2026-12-24: Session 5, M5a accounts merged; ready for M5b
 
 **Where we are:** M5a (PR #8) is rebase-merged into `develop` (7 commits), and its branch is deleted locally and on GitHub. CI on `develop` is green. No phase branch is open: next is M5b (categories and budgets), which starts with `start-phase`. The roadmap's **Current phase** line still says M5a is in review; M5b's first commit fixes it.
