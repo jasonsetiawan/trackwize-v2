@@ -55,6 +55,8 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Settings › Categories ("12 expense · 5 income · 7 budgets"): an Expense / Income switch, drag ≡ to reorder (the pickers follow), Add category, and an Archived (N) section with Restore.
 - The category form (add and edit): name, kind (fixed once saved), 24 icons and 20 light colours with a live preview, and a "Monthly budget" for an expense category. A budget change applies from this month; earlier months keep theirs. Archive asks first and says how many entries keep the category. Fees can be renamed, recoloured and budgeted, but not archived. Names are unique across both kinds.
 - A Budgets card on the Tracker, under the summary: one bar per budgeted category ("Rp 250.000 of Rp 300.000 · 83%", "Rp 50.000 left"), red with "Rp 50.000 over" once over, over-budget rows first, and a total. In the month in progress a tick marks today's share of the month; a bar past it is spending faster than the month. Edit opens Settings › Categories; with no budgets the card offers to set one.
+- Backup format (M6): every table as one versioned JSON document (`trackwize-backup`, format 1, schema 3), ids kept, dates as Unix seconds. Reading a file checks all of it first: not a backup, from a newer app, or damaged (a missing or mistyped field, an id pointing nowhere, no Fees category) are each refused before anything changes.
+- Restore replaces the whole database in one SQL transaction, all or nothing. It first keeps a safety copy of what was there in the app's private storage, so the latest restore can be undone once.
 
 ### Changed
 

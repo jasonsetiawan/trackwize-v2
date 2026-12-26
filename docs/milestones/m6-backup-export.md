@@ -1,6 +1,6 @@
 # M6: Backup and export
 
-> **Status: in progress** (started 2026-12-26). Questions answered; mockups next.
+> **Status: in progress** (started 2026-12-26). Mockups approved by the owner (2026-12-26); building.
 
 **Goal:** the owner's data can leave the phone and come back. A **JSON backup** holds everything in the database and can be restored on this phone or a fresh install, which is also how the data moves across when the package ID changes in M1 (D13). A **CSV export** turns entries and transfers into a file a spreadsheet can open. Both live under Settings › Backup & export (D29). Everything stays offline: the owner moves the file themselves (D2).
 
@@ -21,7 +21,9 @@
 ### Decided without asking (constraints)
 
 - **The backup carries the schema version** (now 3) and a format version. A backup from an older schema is upgraded in Dart on restore; one from a newer schema (a newer app) is refused with a message, never half-read.
-- **Ids are kept** in the backup, so transfers still point at their fee transactions and budgets at their categories. A restore writes rows with their ids, then the balance and foreign-key rules (D31, D18) are checked before the transaction commits.
+- **Ids are kept** in the backup, so transfers still point at their fee transactions and budgets at their categories. The file is checked before a restore (every id points at a row in the backup, no id twice, a Fees category exists); the restore then deletes children before parents and inserts parents first, with foreign keys on, so the database checks them too.
+- **No balance check on restore** (unlike D31's saves): an account the backup has below Rp 0 was already like that on the phone it came from (a delete may leave one there, D31), and a restore must bring back exactly what was saved.
+- **The safety copy is staged, then committed**: it's written beside the kept one and renamed over it only once the restore has worked, so a failed restore leaves the earlier copy as it was.
 - **Money stays integer rupiah** in both files (D3): the CSV has plain numbers (`15000`, not `Rp 15.000`), so a spreadsheet can sum them. Dates are local time, `2026-12-26 14:30`.
 - **Preferences are not in the backup** (the Dark mode switch, D33). The backup is money data only.
 - **CSV columns:** date, type (`expense`, `income`, `transfer`), amount, category, account (for a transfer: from and to), fee, note, source. Fields are quoted when they contain a comma, quote or line break (RFC 4180), and the file starts with a UTF-8 byte order mark so Excel reads accented names correctly. A transfer's fee shows on the transfer row, not as a separate expense row.
@@ -44,10 +46,10 @@
 ## Tasks
 
 - [x] Ask the open questions; record the answers under "Decided"
-- [ ] Mockups (HTML, on the existing canvas, page "M6 Backup · Monochrome"), light and dark: Settings with the new row; Backup & export (with and without a safety copy); the restore confirmation; a refused file (not a backup, newer app); the CSV choice (this month or everything); success and error snack bars. Approved by the owner.
-- [ ] Backup format (domain, plain Dart): `toJson` / `fromJson` for every table, format and schema versions, checks (missing fields, bad ids, newer schema), with tests
-- [ ] Backup repository: read everything into a backup; replace everything from a backup in one transaction (ids kept, foreign keys and D31 checked), with tests against an in-memory database
-- [ ] Safety copy and undo: write the current data to app storage before a restore, restore from it, with tests
+- [x] Mockups (HTML, on the existing canvas, page "M6 Backup · Monochrome"), light and dark: Settings with a Data section; Backup & export (typical, never backed up, just backed up, after a restore, file refused); the restore and undo confirmations (backup vs this phone, entries an undo would lose). Approved by the owner, including the choices made without asking: the last backup's date is kept in preferences (not in the backup); success shows on the screen (the card updates, the Undo card appears), never as a snack bar, which stays for problems (D24); the Undo card stays until an undo or the next restore.
+- [x] Backup format (domain, plain Dart): `toJson` / `fromJson` for every table, format and schema versions, checks (missing fields, bad ids, newer schema), with tests
+- [x] Backup repository: read everything into a backup; replace everything from a backup in one transaction (ids kept, foreign keys checked), with tests against an in-memory database
+- [x] Safety copy and undo: write the current data to app storage before a restore, restore from it, with tests
 - [ ] CSV export (domain, plain Dart): rows for entries and transfers, escaping, BOM, a month or everything, with tests
 - [ ] Add `file_picker` (dialogs) and `path_provider` (the safety copy's folder); a small `FileStore` wrapper so screens and tests don't touch the plugin directly
 - [ ] Settings row + Backup & export screen + restore confirmation + widget tests
@@ -77,5 +79,5 @@ Not for the mockups or the plain-Dart parts. Needed for the save and open dialog
 - Checking untrusted input with Dart 3 patterns (`switch` on a `Map` shape, `case {'version': int v}`)
 - A Flutter plugin that opens a native Android screen (`file_picker`), and wrapping it behind an interface so tests use a fake
 - `Uint8List` for the bytes of a file, and where an app may keep its own files (`path_provider`'s documents directory)
-- A drift transaction that deletes and re-inserts every table with fixed ids, and turning foreign keys off and on around it
+- A drift transaction that deletes and re-inserts every table with fixed ids, in foreign-key order, and a generic helper over drift's `TableInfo<T, R>`
 - `showDialog` for a confirmation that returns a value, and `async` work with a busy state on a button
