@@ -57,6 +57,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - A Budgets card on the Tracker, under the summary: one bar per budgeted category ("Rp 250.000 of Rp 300.000 · 83%", "Rp 50.000 left"), red with "Rp 50.000 over" once over, over-budget rows first, and a total. In the month in progress a tick marks today's share of the month; a bar past it is spending faster than the month. Edit opens Settings › Categories; with no budgets the card offers to set one.
 - Backup format (M6): every table as one versioned JSON document (`trackwize-backup`, format 1, schema 3), ids kept, dates as Unix seconds. Reading a file checks all of it first: not a backup, from a newer app, or damaged (a missing or mistyped field, an id pointing nowhere, no Fees category) are each refused before anything changes.
 - Restore replaces the whole database in one SQL transaction, all or nothing. It first keeps a safety copy of what was there in the app's private storage, so the latest restore can be undone once.
+- CSV export (M6): the entries and transfers of a month, or of all time, oldest first, one row each (date, type, amount, category, account, to account, fee, note, source). Amounts are plain whole rupiah so spreadsheets can sum them; a transfer's fee sits on its row rather than as a separate Fees expense. RFC 4180 quoting, CRLF lines and a UTF-8 byte order mark for Excel.
 
 ### Changed
 
