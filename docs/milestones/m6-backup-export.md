@@ -50,7 +50,7 @@
 - [x] Backup format (domain, plain Dart): `toJson` / `fromJson` for every table, format and schema versions, checks (missing fields, bad ids, newer schema), with tests
 - [x] Backup repository: read everything into a backup; replace everything from a backup in one transaction (ids kept, foreign keys checked), with tests against an in-memory database
 - [x] Safety copy and undo: write the current data to app storage before a restore, restore from it, with tests
-- [ ] CSV export (domain, plain Dart): rows for entries and transfers, escaping, BOM, a month or everything, with tests
+- [x] CSV export (domain, plain Dart): rows for entries and transfers, escaping, BOM, a month or everything, with tests
 - [ ] Add `file_picker` (dialogs) and `path_provider` (the safety copy's folder); a small `FileStore` wrapper so screens and tests don't touch the plugin directly
 - [ ] Settings row + Backup & export screen + restore confirmation + widget tests
 - [ ] Phone: smoke test on the Pixel 9 Pro (back up the owner's real data, restore it, undo, export a month and open it in Sheets)
