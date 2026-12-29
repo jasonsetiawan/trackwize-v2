@@ -13,7 +13,7 @@ This is the second generation of Trackwize, rebuilt from scratch.
 - Quick manual entry of income and expenses (IDR)
 - Categories, with optional monthly budgets
 - Monthly report: totals, spending by category, daily trend, month-over-month comparison
-- CSV export and full backup/restore to a file. No account and no cloud: your data stays on your phone.
+- CSV export and full backup/restore to a file. No account and no cloud sync: your data stays on your phone.
 - Later: receipt photo OCR (on-device) and bank/e-wallet notification capture
 
 ## Tech
@@ -35,3 +35,15 @@ flutter run
 On the `develop` branch:
 - `CLAUDE.md` covers conventions, the branching workflow and the definition of done.
 - `docs/` holds the product brief, roadmap and decision log.
+
+## License
+
+Copyright (C) 2026 jasonsetiawan
+
+Trackwize is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 3 of the License only (`GPL-3.0-only`).
+
+Trackwize is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the [GNU General Public License](LICENSE) for more details.
+
+In short: you may use, study, change and share Trackwize, and you may charge for copies. Anything you distribute that is based on it, as source or as an app, must also be released under GPL-3.0 with its complete source code and this copyright notice. You can't turn it into a closed-source app.
+
+The bundled Inter font has its own license, the SIL Open Font License 1.1 ([assets/fonts/inter/OFL.txt](assets/fonts/inter/OFL.txt)). Each Dart package the app depends on keeps its own license.
