@@ -5,6 +5,7 @@ import 'package:trackwize/core/db/app_database.dart';
 import 'package:trackwize/features/accounts/presentation/account_form_screen.dart';
 import 'package:trackwize/features/accounts/presentation/accounts_screen.dart';
 import 'package:trackwize/features/accounts/presentation/portfolio_screen.dart';
+import 'package:trackwize/features/backup/presentation/backup_screen.dart';
 import 'package:trackwize/features/categories/presentation/categories_screen.dart';
 import 'package:trackwize/features/categories/presentation/category_form_screen.dart';
 import 'package:trackwize/features/report/presentation/tracker_screen.dart';
@@ -48,6 +49,9 @@ abstract final class AppRoutes {
 
   /// The category form, editing category [id].
   static String editCategory(int id) => '/settings/categories/$id';
+
+  /// Settings › Backup & export.
+  static const backup = '/settings/backup';
 }
 
 /// The app's single router. A provider, so it is created once and tests get
@@ -190,6 +194,11 @@ GoRouter createAppRouter() {
                 ),
               ),
             ],
+          ),
+          GoRoute(
+            path: 'backup',
+            parentNavigatorKey: rootKey,
+            builder: (context, state) => const BackupScreen(),
           ),
         ],
       ),

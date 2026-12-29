@@ -18,7 +18,7 @@ class AppPreferences {
     // waits. Writes go to memory at once and to disk in the background.
     final prefs = await SharedPreferencesWithCache.create(
       cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: {_themeKey},
+        allowList: {_themeKey, _lastBackupAtKey, _lastBackupFileKey},
       ),
     );
     return AppPreferences._(prefs.getString, prefs.setString);
@@ -41,6 +41,38 @@ class AppPreferences {
   ThemeMode get themeMode => themeModeFromName(_read(_themeKey));
 
   Future<void> setThemeMode(ThemeMode mode) => _write(_themeKey, mode.name);
+
+  static const _lastBackupAtKey = 'last_backup_at';
+  static const _lastBackupFileKey = 'last_backup_file';
+
+  /// The latest backup saved from this phone, or null if there was none.
+  /// Kept here rather than in the database, so restoring an older backup
+  /// can't make the last backup look older than it is.
+  LastBackup? get lastBackup {
+    final seconds = int.tryParse(_read(_lastBackupAtKey) ?? '');
+    final fileName = _read(_lastBackupFileKey);
+    if (seconds == null || fileName == null) return null;
+    return LastBackup(
+      at: DateTime.fromMillisecondsSinceEpoch(seconds * 1000),
+      fileName: fileName,
+    );
+  }
+
+  Future<void> setLastBackup(LastBackup backup) async {
+    await _write(_lastBackupFileKey, backup.fileName);
+    await _write(
+      _lastBackupAtKey,
+      '${backup.at.millisecondsSinceEpoch ~/ 1000}',
+    );
+  }
+}
+
+/// When the latest backup was saved, and the file's name.
+class LastBackup {
+  const LastBackup({required this.at, required this.fileName});
+
+  final DateTime at;
+  final String fileName;
 }
 
 /// The [ThemeMode] saved as [name]; System for nothing saved yet, or for a
@@ -72,4 +104,20 @@ class ThemeModeSetting extends Notifier<ThemeMode> {
 
 final themeModeProvider = NotifierProvider<ThemeModeSetting, ThemeMode>(
   ThemeModeSetting.new,
+);
+
+/// The latest backup, for Settings and Backup & export.
+class LastBackupSetting extends Notifier<LastBackup?> {
+  @override
+  LastBackup? build() => ref.watch(appPreferencesProvider).lastBackup;
+
+  /// Shows [backup] at once and saves it for the next start.
+  Future<void> set(LastBackup backup) {
+    state = backup;
+    return ref.read(appPreferencesProvider).setLastBackup(backup);
+  }
+}
+
+final lastBackupProvider = NotifierProvider<LastBackupSetting, LastBackup?>(
+  LastBackupSetting.new,
 );

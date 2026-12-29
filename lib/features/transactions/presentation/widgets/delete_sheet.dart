@@ -21,9 +21,10 @@ Future<bool> showDeleteSheet(
 );
 
 /// The same sheet for any question with a yes and a Cancel: [icon] in a
-/// tile at the top, then [title], [body] and the [warnings]. A
-/// [destructive] sheet is red; otherwise it uses the app's main colours
-/// (archiving an account can be undone, so it isn't red).
+/// tile at the top, then [title], [body], [details] (such as a table), the
+/// [warnings] and a grey [note] under them. A [destructive] sheet is red;
+/// otherwise it uses the app's main colours (archiving an account can be
+/// undone, so it isn't red).
 Future<bool> showConfirmSheet(
   BuildContext context, {
   required String title,
@@ -31,7 +32,9 @@ Future<bool> showConfirmSheet(
   required String confirmLabel,
   required IconData icon,
   bool destructive = false,
+  Widget? details,
   List<String> warnings = const [],
+  String? note,
 }) async {
   final confirmed = await showModalBottomSheet<bool>(
     context: context,
@@ -48,7 +51,9 @@ Future<bool> showConfirmSheet(
       confirmLabel: confirmLabel,
       icon: icon,
       destructive: destructive,
+      details: details,
       warnings: warnings,
+      note: note,
     ),
   );
   // Swiping the sheet away, or tapping outside it, gives null: no.
@@ -62,7 +67,9 @@ class _ConfirmSheet extends StatelessWidget {
     required this.confirmLabel,
     required this.icon,
     required this.destructive,
+    required this.details,
     required this.warnings,
+    required this.note,
   });
 
   final String title;
@@ -70,7 +77,9 @@ class _ConfirmSheet extends StatelessWidget {
   final String confirmLabel;
   final IconData icon;
   final bool destructive;
+  final Widget? details;
   final List<String> warnings;
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -116,7 +125,19 @@ class _ConfirmSheet extends StatelessWidget {
               textAlign: TextAlign.center,
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),
+            ?details,
             if (warnings.isNotEmpty) _Warnings(warnings),
+            if (note case final note?)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  note,
+                  style: text.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             const SizedBox(height: 6),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

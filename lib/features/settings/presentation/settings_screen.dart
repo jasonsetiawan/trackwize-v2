@@ -7,14 +7,15 @@ import 'package:trackwize/core/settings/app_preferences.dart';
 import 'package:trackwize/core/widgets/screen_top_bar.dart';
 import 'package:trackwize/core/widgets/squash_switch.dart';
 import 'package:trackwize/features/accounts/domain/account_form.dart';
+import 'package:trackwize/core/time/clock.dart';
 import 'package:trackwize/features/accounts/presentation/account_providers.dart';
+import 'package:trackwize/features/backup/domain/backup_status.dart';
 import 'package:trackwize/features/budgets/presentation/budget_providers.dart';
 import 'package:trackwize/features/categories/domain/category_form.dart';
 import 'package:trackwize/features/categories/presentation/category_providers.dart';
 
 /// Settings: the one home for managing the app's lists (D29), and its
-/// theme. Accounts (M5a) and Categories (M5b); Backup & export (M6) gets
-/// its row when built.
+/// theme. Accounts (M5a), Categories (M5b) and Backup & export (M6).
 /// Opens from the gear on Portfolio.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -24,6 +25,7 @@ class SettingsScreen extends ConsumerWidget {
     final accounts = ref.watch(allAccountsProvider).value ?? const [];
     final categories = ref.watch(allCategoriesProvider).value ?? const [];
     final budgets = ref.watch(currentBudgetsProvider).value ?? const {};
+    final lastBackup = ref.watch(lastBackupProvider);
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
 
@@ -54,6 +56,18 @@ class SettingsScreen extends ConsumerWidget {
                       budgets: budgets.length,
                     ),
                     onTap: () => context.push(AppRoutes.categories),
+                  ),
+                  const SizedBox(height: 18),
+                  const _SectionTitle('Data'),
+                  _SettingsRow(
+                    key: const ValueKey('settings-backup'),
+                    icon: Icons.verified_user_outlined,
+                    title: 'Backup & export',
+                    subtitle: lastBackupSummary(
+                      lastBackup,
+                      today: ref.watch(clockProvider)(),
+                    ),
+                    onTap: () => context.push(AppRoutes.backup),
                   ),
                   const SizedBox(height: 18),
                   const _SectionTitle('Appearance'),
