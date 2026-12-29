@@ -20,4 +20,33 @@ void main() {
     expect(themeModeFromName(null), ThemeMode.system);
     expect(themeModeFromName('light'), ThemeMode.light);
   });
+
+  test('no backup yet, then the latest one is read back', () async {
+    final values = <String, String>{};
+    expect(AppPreferences.memory(values).lastBackup, isNull);
+
+    await AppPreferences.memory(values).setLastBackup(
+      LastBackup(
+        at: DateTime(2026, 12, 24, 21, 10),
+        fileName: 'trackwize-backup-2026-12-24.json',
+      ),
+    );
+    final last = AppPreferences.memory(values).lastBackup!;
+    expect(last.at, DateTime(2026, 12, 24, 21, 10));
+    expect(last.fileName, 'trackwize-backup-2026-12-24.json');
+  });
+
+  test('a half-saved backup record reads as none', () {
+    expect(
+      AppPreferences.memory({'last_backup_file': 'a.json'}).lastBackup,
+      isNull,
+    );
+    expect(
+      AppPreferences.memory({
+        'last_backup_at': 'soon',
+        'last_backup_file': 'a.json',
+      }).lastBackup,
+      isNull,
+    );
+  });
 }

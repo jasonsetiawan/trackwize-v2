@@ -61,4 +61,31 @@ void main() {
     expect(formatShortDate(DateTime(2026, 12, 1), today: today), '1 Dec');
     expect(formatShortDate(DateTime(2025, 12, 1), today: today), '1 Dec 2025');
   });
+
+  test('a moment: date, year and 24-hour time', () {
+    expect(
+      formatDateTime(DateTime(2026, 12, 24, 21, 10)),
+      '24 Dec 2026, 21:10',
+    );
+    expect(formatDateTime(DateTime(2027, 1, 2, 8, 5)), '2 Jan 2027, 08:05');
+    expect(formatFullDate(DateTime(2026, 3, 1)), '1 Mar 2026');
+    expect(formatMonthShortYear(Month(2026, 3)), 'Mar 2026');
+  });
+
+  test('days ago counts calendar days, not 24-hour spans', () {
+    final today = DateTime(2026, 12, 26, 0, 30);
+    expect(formatDaysAgo(DateTime(2026, 12, 26, 0, 1), today: today), 'today');
+    // Late last night is yesterday, though it was under an hour ago.
+    expect(
+      formatDaysAgo(DateTime(2026, 12, 25, 23, 50), today: today),
+      'yesterday',
+    );
+    expect(
+      formatDaysAgo(DateTime(2026, 12, 24, 21, 10), today: today),
+      '2 days ago',
+    );
+    expect(formatDaysAgo(DateTime(2025, 12, 26), today: today), '365 days ago');
+    // The phone's clock went back: not "-1 days ago".
+    expect(formatDaysAgo(DateTime(2026, 12, 27), today: today), 'today');
+  });
 }

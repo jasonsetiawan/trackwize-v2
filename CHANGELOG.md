@@ -58,6 +58,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Backup format (M6): every table as one versioned JSON document (`trackwize-backup`, format 1, schema 3), ids kept, dates as Unix seconds. Reading a file checks all of it first: not a backup, from a newer app, or damaged (a missing or mistyped field, an id pointing nowhere, no Fees category) are each refused before anything changes.
 - Restore replaces the whole database in one SQL transaction, all or nothing. It first keeps a safety copy of what was there in the app's private storage, so the latest restore can be undone once.
 - CSV export (M6): the entries and transfers of a month, or of all time, oldest first, one row each (date, type, amount, category, account, to account, fee, note, source). Amounts are plain whole rupiah so spreadsheets can sum them; a transfer's fee sits on its row rather than as a separate Fees expense. RFC 4180 quoting, CRLF lines and a UTF-8 byte order mark for Excel.
+- Settings › Backup & export (M6): back up everything to a .json file through Android's save dialog, restore one after a sheet comparing it with the phone, undo the latest restore, and export the month shown on Transactions or everything as CSV. Settings › Data shows when the last backup was made, kept in the phone's settings rather than in the backup. Refused or damaged files get a red snack bar; nothing changes.
 
 ### Changed
 
