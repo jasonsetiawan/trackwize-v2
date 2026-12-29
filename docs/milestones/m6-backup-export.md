@@ -1,6 +1,6 @@
 # M6: Backup and export
 
-> **Status: in progress** (started 2026-12-26). Mockups approved by the owner (2026-12-26); building.
+> **Status: done** (2026-12-29). Started 2026-12-26, mockups approved the same day; smoke-tested on the Pixel 9 Pro, with nothing to fine-tune.
 
 **Goal:** the owner's data can leave the phone and come back. A **JSON backup** holds everything in the database and can be restored on this phone or a fresh install, which is also how the data moves across when the package ID changes in M1 (D13). A **CSV export** turns entries and transfers into a file a spreadsheet can open. Both live under Settings › Backup & export (D29). Everything stays offline: the owner moves the file themselves (D2).
 
@@ -55,8 +55,8 @@
 - [x] Settings row + Backup & export screen + restore confirmation + widget tests. Chosen without asking: an export row reads "Saved as <file>" after a save (success on the screen); a row with nothing to export is greyed out; the undo warning counts entries and transfers
 - [x] Phone: smoke test on the Pixel 9 Pro (back up the owner's real data, restore it, undo, export a month and open it in Sheets)
 - [x] Phone: the owner fine-tunes (nothing to change)
-- [ ] Decisions added to `docs/decisions.md`
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+- [x] Decisions added to `docs/decisions.md` (D37–D41)
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
 
