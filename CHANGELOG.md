@@ -6,6 +6,7 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 
 ### Added
 
+- Licensed under the GNU General Public License v3.0 only (`LICENSE`), copyright jasonsetiawan, with a License section in the README.
 - Flutter Android app shell: theme, placeholder home screen, widget test.
 - Strict analyzer and lint settings.
 - Claude Code project setup:
