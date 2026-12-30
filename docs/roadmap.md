@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase:** M6 (backup and export) is done. Next is M1 (release pipeline), then the **v2.0.0 release** (`develop` → `main`). M1 was moved to just before the release, at the owner's request.
+**Current phase:** M1 (release pipeline) is in progress on `milestone/m1-release-pipeline`. Next is the **v2.0.0 release** (`develop` → `main`). M1 was moved to just before the release, at the owner's request.
 
 Each milestone, or sub-phase, gets its own `milestone/<slug>` branch off `develop` and its own PR into `develop`. Plan and checklist for each phase: `docs/milestones/<slug>.md`.
 
@@ -11,7 +11,7 @@ A phase's PR sets its own row to ✅ in its last commit, so the status is right 
 | # | Branch / slug | Scope | Status |
 |---|---|---|---|
 | M0 | `m0-bootstrap` | Flutter scaffold, lints, CLAUDE.md and docs, Claude Code skills and hook, Dart MCP, CI, Dependabot | ✅ |
-| M1 | `m1-release-pipeline` | Release signing (`key.properties`, gitignored), `release.yml` (tag → signed APK on GitHub Releases), `release` skill (develop → main), final package ID (D13) | ⏳ |
+| M1 | `m1-release-pipeline` | Release signing (`key.properties`, gitignored), `release.yml` (tag → signed APK on GitHub Releases), `release` skill (develop → main), final package ID (D13) | 🚧 |
 | M2 | `m2-data-layer` | Drift schema (accounts, categories, transactions incl. `source`/`rawPayload`, transfers), account balances, seeded categories, repositories, monthly aggregation queries, unit tests. Adds Riverpod and build_runner to CI. | ✅ |
 | M3 | `m3-transactions-ui` | Mockup first. Transaction list grouped by day, add/edit/delete form (expense, income, transfer with fee), category and account pickers, `go_router`; Portfolio balances; select to delete; month picker | ✅ |
 | M4 | `m4-monthly-report` | Mockup first. Totals (reusing M3's month picker), spending-by-category chart, daily trend, month-over-month comparison (`fl_chart`) | ✅ |
