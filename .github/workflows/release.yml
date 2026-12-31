@@ -1,0 +1,151 @@
+name: Release
+
+# A `v*` tag on main builds the signed APK and publishes a GitHub Release with
+# the CHANGELOG section as its notes (M1). A pull request that touches the
+# release setup runs the same build as a dry run: the signed APK is uploaded as
+# a workflow artifact and no Release is made.
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+    branches: [develop, main]
+    paths:
+      - .github/workflows/release.yml
+      - android/**
+      - tool/release_check.dart
+
+# The default token can only read; the release job asks for more.
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # SHA-256 of the owner's upload certificate. Public, not a secret: an APK
+  # signed by any other key (a wrong secret, the debug key) fails the build,
+  # because Android would refuse to install it over the owner's app.
+  EXPECTED_CERT_SHA256: b3ecb905cb2dfc80ef1f6e39697bf1419e3042fce47429656b4dc51bc67e07a1
+
+jobs:
+  release:
+    name: Build signed APK${{ github.event_name == 'push' && ' and publish' || ' (dry run)' }}
+    # Dependabot PRs can't read the repository secrets, so they skip the dry
+    # run instead of failing it. CI still builds them.
+    if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # create the Release and upload the APK
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          missing=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Repository secret ANDROID_$name is not set."
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.41.6
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Check the version and cut the release notes
+        if: github.event_name == 'push'
+        run: dart run tool/release_check.dart "$GITHUB_REF_NAME" "$RUNNER_TEMP/notes.md"
+
+      # The keystore lives outside the checkout, in the runner's temp folder,
+      # and key.properties points at it, as on the owner's machine.
+      - name: Write the keystore and key.properties
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      # Generated *.g.dart files are gitignored, so the build makes them.
+      - name: Generate code
+        run: dart run build_runner build
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Check the APK is signed with the owner's key
+        run: |
+          build_tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          certs=$("$build_tools/apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk)
+          echo "$certs" | grep -E 'DN|SHA-256'
+          if ! echo "$certs" | grep -q "SHA-256 digest: $EXPECTED_CERT_SHA256"; then
+            echo "::error::The APK is not signed with the owner's upload key."
+            exit 1
+          fi
+
+      - name: Name the APK and its checksum
+        id: apk
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            name="trackwize-$GITHUB_REF_NAME"
+          else
+            name="trackwize-pr${{ github.event.number }}"
+          fi
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/$name.apk"
+          (cd dist && sha256sum "$name.apk" > "$name.apk.sha256")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the dry-run APK
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.apk.outputs.name }}
+          path: dist/
+          retention-days: 7
+
+      - name: Publish the GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A tag like v2.1.0-rc.1 is marked as a pre-release.
+          prerelease=()
+          case "$GITHUB_REF_NAME" in *-*) prerelease=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" \
+            "dist/${{ steps.apk.outputs.name }}.apk" \
+            "dist/${{ steps.apk.outputs.name }}.apk.sha256" \
+            --verify-tag \
+            --title "Trackwize $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "${prerelease[@]}"
+
+      - name: Remove the keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks" android/key.properties
