@@ -4,11 +4,17 @@
 
 **Goal:** a version tag on `main` turns into a signed APK on GitHub Releases, with the CHANGELOG section as the notes, and a `release` skill walks `develop` → `main` → tag. The final package ID is chosen (D13) before the first release build, because changing it later means a fresh install. After M1 comes the **v2.0.0 release**.
 
-## Questions to ask
+## Questions asked
 
 1. **Package ID (D13).** Recommended: keep `com.jasonsetiawan.trackwize`. It's unique, reads well, and nothing outside the phone depends on it, because there's no Play Store (D11). Other options: `io.github.jasonsetiawan.trackwize` (a domain the owner controls through GitHub), or another name.
 2. **Who pushes the release tag.** Recommended: the `release` skill pushes `vX.Y.Z` after the owner merges the release PR, through a new permission that only allows `git push origin v*` tags. The other option is that the owner pushes the tag by hand, and the skill prints the command.
 3. **Version for the first release.** Recommended: `2.0.0+2`. The build number must go above the `+1` the owner's debug installs already use.
+
+## Decided
+
+1. **The package ID stays `com.jasonsetiawan.trackwize`** (D13 finalised). Only the template's TODO comments go. Docs, commits and skills say "the owner", never the owner's name.
+2. **The `release` skill pushes the tag**, through a permission that allows only `git push origin v*`.
+3. **The first release is `2.0.0+2`.**
 
 ## Things the owner does (Claude can't, by rule)
 
@@ -33,7 +39,7 @@ Claude never reads `*.jks` or `key.properties` and never runs `gh secret`, so th
 
 - **In:**
   - Release signing config in `android/app/build.gradle.kts`, with `key.properties` gitignored (it already is)
-  - the final package ID (D13): `applicationId`, `namespace`, the `MainActivity.kt` package and folder
+  - the final package ID (D13): confirmed as is
   - `.github/workflows/release.yml`: on a `v*` tag, build, sign, check the version, and publish the GitHub Release with notes; a dry run on PRs
   - the `release` skill: a release PR from `develop` to `main` (version bump, CHANGELOG `[Unreleased]` → `[X.Y.Z] - date`), then the tag after the owner merges
   - docs: `workflow.md` release section, `decisions.md`, CHANGELOG
@@ -45,8 +51,8 @@ Claude never reads `*.jks` or `key.properties` and never runs `gh secret`, so th
 
 ## Tasks
 
-- [ ] Ask the open questions; record the answers under "Decided"
-- [ ] Package ID: `applicationId`, `namespace`, the Kotlin package and folder; `flutter build apk --debug` and the tests still pass
+- [x] Ask the open questions; record the answers under "Decided"
+- [ ] Package ID: kept (D13); remove the template's TODO comments
 - [ ] Signing: a `signingConfigs.release` read from `key.properties`, with the debug fallback, and teaching comments
 - [ ] The owner: keystore, `key.properties`, the four secrets (exact commands given)
 - [ ] Local check: `flutter build apk --release`; `apksigner verify --print-certs` shows the owner's certificate, not the debug one
