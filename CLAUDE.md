@@ -26,7 +26,7 @@ An offline-first Android app (Flutter) that turns day-to-day transactions into a
 - **Branches:**
   - `main` is release-only.
   - `develop` is the default and integration branch.
-  - Work happens on `milestone/<slug>` off `develop`, with a PR into `develop`.
+  - Work happens on `milestone/<slug>` off `develop`, with a PR into `develop`. A release's version bump goes on `release/vX.Y.Z`, the same way (the `release` skill).
   - Never commit or push to `main` or `develop`.
 - **Commits:**
   - Use the `propose-commit` skill: show the message, then **wait for Jason's approval**.
@@ -42,7 +42,7 @@ An offline-first Android app (Flutter) that turns day-to-day transactions into a
 
 ## Workflow skills
 
-`start-phase` → code → `propose-commit` (repeat) → `open-pr` → Jason merges → `after-merge`. User-only: `/update-journal`. Each skill holds its full steps.
+`start-phase` → code → `propose-commit` (repeat) → `open-pr` → Jason merges → `after-merge`. To ship a version: `release` (version PR, release PR into `main`, then the tag that publishes the signed APK). User-only: `/update-journal`. Each skill holds its full steps.
 
 ## Commands
 
