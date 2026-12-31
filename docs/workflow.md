@@ -42,7 +42,7 @@ The `release` skill runs these steps. One release is two PRs and a tag:
 - **Its certificate's SHA-256** is `b3ecb905cb2dfc80ef1f6e39697bf1419e3042fce47429656b4dc51bc67e07a1`. This is public. Check an APK with `apksigner verify --print-certs <apk>`. The certificate also holds the name and place the owner typed into `keytool`, so anyone with the APK can read them.
 - **Locally**, `android/key.properties` (gitignored) holds `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Use forward slashes in `storeFile`, because a backslash is an escape in `.properties` files. Without the file, a release build is signed with the debug key.
 - **In CI**, four repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks` file, base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. The owner sets them with `gh secret set`. Claude may not.
-- **Moving from a debug build.** An APK signed with a different key can't install over the app. Back up (Settings › Backup & export) → uninstall → install the release → restore. This was needed once, for v2.0.0.
+- **Moving from a debug build.** An APK signed with a different key can't install over the app. Back up (Settings › Backup & export) → uninstall → install the release → restore. This was done once, in M1. The owner chose to start fresh, without restoring. Every later release installs as an update.
 - **A stale build:** if a release build fails with `package dev.flutter.plugins.integration_test does not exist`, run `flutter clean`. It's a plugin list left over from a debug build.
 
 ## Journal and changelog

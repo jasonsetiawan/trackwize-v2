@@ -60,6 +60,9 @@ All notable changes to Trackwize V2 are recorded here. The format follows [Keep 
 - Restore replaces the whole database in one SQL transaction, all or nothing. It first keeps a safety copy of what was there in the app's private storage, so the latest restore can be undone once.
 - CSV export (M6): the entries and transfers of a month, or of all time, oldest first, one row each (date, type, amount, category, account, to account, fee, note, source). Amounts are plain whole rupiah so spreadsheets can sum them; a transfer's fee sits on its row rather than as a separate Fees expense. RFC 4180 quoting, CRLF lines and a UTF-8 byte order mark for Excel.
 - Settings › Backup & export (M6): back up everything to a .json file through Android's save dialog, restore one after a sheet comparing it with the phone, undo the latest restore, and export the month shown on Transactions or everything as CSV. Settings › Data shows when the last backup was made, kept in the phone's settings rather than in the backup. Refused or damaged files get a red snack bar; nothing changes.
+- Release pipeline (M1): release builds are signed with the owner's upload key (read from a gitignored `android/key.properties`). A `v*` tag on `main` runs `release.yml`, which checks the tag against `pubspec.yaml`, builds the signed APK, checks its certificate, and publishes a GitHub Release with `trackwize-vX.Y.Z.apk`, its SHA-256 and the CHANGELOG section as notes. Pull requests that touch the release setup run it as a dry run that uploads the APK as an artifact.
+- `tool/release_check.dart`: the tag and version check and the release-notes cutter, with unit tests.
+- A `release` Claude Code skill: a version PR into `develop`, the release PR into `main`, then the tag.
 
 ### Changed
 

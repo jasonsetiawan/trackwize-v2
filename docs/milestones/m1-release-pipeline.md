@@ -1,6 +1,6 @@
 # M1: Release pipeline
 
-> **Status: in progress.** Started 2026-12-30.
+> **Status: done** (2026-12-31), apart from the PR's dry run, ticked once it passes. Started 2026-12-30. The phone now runs a release build signed with the owner's key, so v2.0.0 (`+2`) installs over it as an update.
 
 **Goal:** a version tag on `main` turns into a signed APK on GitHub Releases, with the CHANGELOG section as the notes, and a `release` skill walks `develop` → `main` → tag. The final package ID is chosen (D13) before the first release build, because changing it later means a fresh install. After M1 comes the **v2.0.0 release**.
 
@@ -52,17 +52,17 @@ Claude never reads `*.jks` or `key.properties` and never runs `gh secret`, so th
 ## Tasks
 
 - [x] Ask the open questions; record the answers under "Decided"
-- [ ] Package ID: kept (D13); remove the template's TODO comments
-- [ ] Signing: a `signingConfigs.release` read from `key.properties`, with the debug fallback, and teaching comments
-- [ ] The owner: keystore, `key.properties`, the four secrets (exact commands given)
-- [ ] Local check: `flutter build apk --release`; `apksigner verify --print-certs` shows the owner's certificate, not the debug one
-- [ ] `release.yml`: the tag trigger, the version check, the keystore decoded from the secret, the build, the checksum, the notes, `gh release create`; the PR dry run
-- [ ] Dry run green on this PR, and the APK artifact installs on the phone
-- [ ] `release` skill (`.claude/skills/release/SKILL.md`) and any permission it needs in `.claude/settings.json`
-- [ ] Docs: `workflow.md` (the release steps, the owner's one-time setup, the data move), `CLAUDE.md` skills line
-- [ ] Phone: back up → uninstall → install the dry-run APK → restore; the owner's data is all there
-- [ ] Decisions added to `docs/decisions.md` (D13 finalised, plus new rows)
-- [ ] `CHANGELOG.md`, checklist ticked, roadmap row ✅
+- [x] Package ID: kept (D13, D43); the template's TODO comments replaced by notes
+- [x] Signing: a `signingConfigs.release` read from `key.properties`, with the debug fallback, and teaching comments
+- [x] The owner: keystore, `key.properties`, the four secrets (exact commands given)
+- [x] Local check: `flutter build apk --release`; `apksigner verify --print-certs` shows the owner's certificate (SHA-256 `b3ecb905…`), not the debug one
+- [x] `release.yml`: the tag trigger, the version check, the keystore decoded from the secret, the build, the certificate check, the checksum, the notes, `gh release create`; the PR dry run
+- [ ] Dry run green on this PR (it checks the APK carries the owner's certificate)
+- [x] `release` skill (`.claude/skills/release/SKILL.md`), its permissions in `.claude/settings.json`, and `after-merge` cleaning up `release/*`
+- [x] Docs: `workflow.md` (the release steps, signing, the secrets, the data move), `CLAUDE.md` (skills line, `release/*` branches)
+- [x] Phone: back up → uninstall the debug build → install the locally built release APK (same key as CI), `2.0.0` (versionCode 1). The owner chose a fresh start over restoring the backup (it stays in Downloads or Drive). Claude didn't check the launch: the phone disconnected after the install.
+- [x] Decisions added to `docs/decisions.md` (D43–D45; D13 marked final)
+- [x] `CHANGELOG.md`, checklist ticked, roadmap row ✅
 
 ## When the phone is needed
 

@@ -30,6 +30,6 @@ One release is **two PRs and a tag**. The owner merges both PRs; Claude never me
 6. **Watch the release:** `gh run list --workflow Release --limit 1`, then `gh run watch <id>`. If it fails, read `gh run view <id> --log-failed` and tell the owner. Don't delete or move a pushed tag without asking. A fix usually means a new patch version.
 7. **Hand off.** Give the owner the Release URL (`gh release view vX.Y.Z --json url`), the APK's name and SHA-256, and how to install it: download the APK on the phone and open it. Then run `after-merge` to delete `release/vX.Y.Z`.
 
-## First release only (v2.0.0)
+## If the update won't install
 
-The phone's current app is signed with the debug key, so the release APK can't install over it. Remind the owner, **in this order**: back up (Settings › Backup & export), copy the backup file off the app, uninstall the app, install the release APK, then restore. Uninstalling deletes the app's data, so the backup must come first.
+Android refuses an APK signed with a different key ("App not installed", or `INSTALL_FAILED_UPDATE_INCOMPATIBLE` from adb). Since M1, the phone runs a build signed with the owner's key, so this should only happen if a debug build was installed in between. Never uninstall to fix it without asking. Remind the owner, **in this order**: back up (Settings › Backup & export) to a folder outside the app, uninstall, install the release APK, then restore. Uninstalling deletes the app's data, so the backup must come first.
